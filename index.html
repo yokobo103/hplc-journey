@@ -36,6 +36,9 @@
       h1 .sub{ font-size:.85rem; color:var(--muted); font-weight:600; margin-left:.5em; letter-spacing:.06em; }
       .lead{ color:var(--muted); margin:0 0 14px; font-size:.95rem; max-width:46em; }
       .lead strong{ color:var(--ink); }
+      .pc-note{ font-size:.86rem; font-weight:700; color:var(--accent); margin:0 0 6px; }
+      .site-footer{ margin-top:18px; padding-top:14px; border-top:1px solid var(--line); font-size:.75rem; color:var(--muted); text-align:center; line-height:1.6; }
+      .site-footer a{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
       .panel{ background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:14px 16px; margin-bottom:14px; }
       .panel h2{ font-size:1rem; margin:0 0 8px; display:flex; align-items:baseline; gap:.6em; flex-wrap:wrap; }
       .panel h2 .note{ font-size:.78rem; color:var(--muted); font-weight:400; }
@@ -247,6 +250,7 @@
   <body>
     <div class="wrap">
       <h1>分子の旅 <span class="sub">逆相HPLC・カラムの中の確率</span></h1>
+      <p class="pc-note">このツールはPCでの利用がおすすめです</p>
       <p class="lead">カラムの中では、分子は「押し出されて」進むのではありません。流れている間だけ進み、C18の鎖に近づくと<strong>確率でくっついて止まり、また確率で離れる</strong>。その繰り返しの合計が保持時間になり、何百個分を集めるとピークになります。注入して、クロマトグラムが育つのを見てください。まずは下の<strong>プロローグ（3D）</strong>で装置を眺めて1回測り、カラムの中へ潜ってから、本編で条件を変えて測ります。</p>
 
       <!-- ===== プロローグ（3D）: 元「分子の旅 3Dプロローグ試作」を合体 ===== -->
@@ -1206,6 +1210,7 @@
         </ul>
       </section>
       <p class="small">モデル: 各分子は移動相では流れに乗り、ビーズに近づいたとき確率で吸着（確率は化合物の疎水性と%Bで変化）、吸着中は確率で脱着（温度と%Bで変化）。強い吸着点・吸着点の容量・縦方向拡散・有限の吸着/脱着速度も確率過程として入っています。1回の実行で 保持しないマーカー40個＋各化合物300個（化合物Dを入れた場合は+300個）を注入します。</p>
+      <footer class="site-footer">© 2026 よこぼのAIラボ ・ <a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener noreferrer">よこぼのAIラボ</a> ・ 教育目的のシミュレーションです</footer>
     </div>
 <script>
 (function(){
