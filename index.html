@@ -162,6 +162,7 @@
         background:var(--panel); border-left:1px solid var(--line);
         display:flex; flex-direction:column; gap:.9rem;
       }
+      #console > *{ flex-shrink:0; }
       #console h2{ font-size:1.28rem; margin:.1rem 0 0; line-height:1.4; }
       #console h2 .sub{ display:block; font-size:.8rem; font-weight:400; color:var(--ink-dim); margin-top:.25rem; }
       #story{
@@ -223,6 +224,24 @@
       .honpen-head{ margin:26px 2px 12px; }
       .honpen-head h2{ font-size:1.25rem; margin:0 0 4px; letter-spacing:.02em; }
       .honpen-head p{ color:var(--muted); margin:0; font-size:.92rem; max-width:46em; }
+      /* workbench console: parameters / flowing molecules / chromatogram / inject button on one screen */
+      .bench{ display:grid; grid-template-columns:332px minmax(0,1fr); gap:14px;
+        height:min(920px, calc(100dvh - 16px)); min-height:620px; margin-bottom:14px; }
+      .bench-side{ display:flex; flex-direction:column; gap:14px; overflow-y:auto; min-height:0; padding-right:2px; }
+      .bench-side .panel{ margin-bottom:0; }
+      .bench-main{ display:flex; flex-direction:column; gap:14px; min-height:0; min-width:0; }
+      .bench-main .panel{ margin-bottom:0; display:flex; flex-direction:column; min-height:0; }
+      .bench-main .col-flex{ flex:1.02 1 0; }
+      .bench-main .chrom-flex{ flex:1 1 0; }
+      .bench-main canvas.flexcv{ flex:1 1 auto; min-height:100px; }
+      @media (max-width:820px){
+        .bench{ display:block; height:auto; min-height:0; }
+        .bench-side{ overflow:visible; margin-bottom:14px; }
+        .bench-main .panel{ display:block; }
+        .bench-main canvas.flexcv{ flex:none; }
+        #cvCol{ height:230px; }
+        #cvChrom{ height:250px; }
+      }
     </style>
   </head>
   <body>
@@ -403,7 +422,8 @@
             /* --- injector --- */
             var inj = new THREE.Group(); inj.position.set(-1.85, 0, -0.4); bench.add(inj);
             box(1.05, 0.8, 1.0, MAT.bodyGray, 0, 0.4, 0, inj);
-            var valve = cyl(0.17, 0.17, 0.22, MAT.steel, 0, 0.92, 0.1, inj);
+            var valveMat = std(0xb9c2c9, 0.32, 0.9, { emissive: 0x2aa79f, emissiveIntensity: 0 });
+            var valve = cyl(0.17, 0.17, 0.22, valveMat, 0, 0.92, 0.1, inj);
             tube([[-0.1, 1.0, 0.1], [0.35, 1.25, 0.1], [0.62, 0.95, 0.1], [0.4, 0.68, 0.1]], 0.045, MAT.steel, inj); // sample loop
             cyl(0.035, 0.035, 0.4, MAT.steel, -0.25, 1.05, 0.1, inj);
             var li = textSprite("試料を入れるところ"); li.position.set(-1.85, 1.85, -0.4); bench.add(li);
@@ -541,6 +561,52 @@
             var trackRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 10, 32),
               new THREE.MeshBasicMaterial({ color: 0xef8f2c }));
             trackRing.visible = false; inside.add(trackRing);
+
+            /* ================= injection: flow path, solvent dots, sample plug =================
+               Route: solvent bottle -> pump -> injector (sample enters) -> column -> (detector).
+               The plug of sample dots rides this curve into the column when a run starts. */
+            var flowCurve = new THREE.CatmullRomCurve3([
+              new THREE.Vector3(-4.9, 1.62, -0.4),
+              new THREE.Vector3(-4.4, 2.0, -0.4),
+              new THREE.Vector3(-3.6, 1.35, -0.4),
+              new THREE.Vector3(-3.35, 1.18, -0.4),
+              new THREE.Vector3(-2.7, 0.92, -0.4),
+              new THREE.Vector3(-2.3, 1.15, -0.4),
+              new THREE.Vector3(-1.95, 1.06, -0.3),
+              new THREE.Vector3(-1.45, 0.95, -0.2),
+              new THREE.Vector3(-0.6, 1.6, 0),
+              new THREE.Vector3(0.2, 3.4, 0),
+              new THREE.Vector3(COL.x, COL.top + 0.55, 0),
+              new THREE.Vector3(COL.x, COL.top + 0.05, 0)
+            ]);
+            var U_INJ = 0.38;   // curve parameter at the injector, found by nearest-point search
+            (function(){
+              var target = new THREE.Vector3(-1.85, 1.03, -0.3), bd = 1e9;
+              for (var i = 0; i <= 400; i++){
+                var u = i / 400, d = flowCurve.getPointAt(u).distanceToSquared(target);
+                if (d < bd){ bd = d; U_INJ = u; }
+              }
+            })();
+            var injRingMat = new THREE.MeshBasicMaterial({ color: 0x2aa79f, transparent: true, opacity: 0.6, side: THREE.DoubleSide });
+            var injRing = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.03, 10, 48), injRingMat);
+            injRing.position.set(-1.85, 0.52, -0.4); injRing.visible = false; bench.add(injRing);
+            var plugGroup = new THREE.Group(); plugGroup.visible = false; bench.add(plugGroup);
+            var SOLV_N = 7;
+            var solvMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 10, 8),
+              std(0x86bcd8, 0.3, 0, { transparent: true, opacity: 0.85 }), SOLV_N);
+            solvMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); plugGroup.add(solvMesh);
+            var PLUG_N = 9, plugMeshes = [], plugOff = [];
+            SPECIES.forEach(function(sp, si){
+              var im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.062, 10, 8), std(sp.color, 0.35, 0), PLUG_N);
+              im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); plugGroup.add(im); plugMeshes.push(im);
+              for (var i = 0; i < PLUG_N; i++)
+                plugOff.push({ du: i * 0.009 + si * 0.0045, ox: (Math.random() - 0.5) * 0.05, oy: (Math.random() - 0.5) * 0.05 });
+            });
+            (function(){ // park every dot at zero scale until the injection runs
+              var d0 = new THREE.Object3D(); d0.scale.setScalar(0.0001); d0.updateMatrix();
+              for (var a = 0; a < SOLV_N; a++) solvMesh.setMatrixAt(a, d0.matrix);
+              plugMeshes.forEach(function(im){ for (var b = 0; b < PLUG_N; b++) im.setMatrixAt(b, d0.matrix); });
+            })();
       
             /* chromatogram data: counts of detected molecules per 0.25 s bin */
             var BIN = 0.25, bins = [[], []], detTimes = [[], []], recentDet = 0;
@@ -681,12 +747,13 @@
             var statsEl = document.getElementById("stats");
             var mainBtn = document.getElementById("mainBtn");
             var mode = "bench";                  // bench | diving | inside | returning
-            var phase = "idle";                  // idle | running | done
+            var phase = "idle";                  // idle | injecting | running | done
             var saidMid = false, afterReturn = false;
       
             function setStory(html){ storyEl.innerHTML = html; }
             function updateStats(){
               if (phase === "idle"){ statsEl.textContent = "まだ測っていません。スタートを押すと、分子が検出器を通るたびに記録が育ちます。"; return; }
+              if (phase === "injecting"){ statsEl.textContent = "試料が配管を通ってカラムへ向かっています。カラムに入ると測定が始まります。"; return; }
               var parts = [];
               detTimes.forEach(function(ts, si){
                 var mean = ts.length ? (ts.reduce(function(a, b){ return a + b; }, 0) / ts.length) : 0;
@@ -703,6 +770,63 @@
               updateStats(); refreshChrom();
               document.getElementById("toMainBtn").classList.add("ready");
             }
+            /* ---- injection sequence: solvent flows in, sample enters at the injector, plug rides to the column ---- */
+            var injT = 0, injStage = 0;
+            var INJ_SCALE = reduced ? 0.3 : 1;                 // reduced motion: run the sequence fast
+            var SOLV_SPEED = 0.30;                             // curve-u per story second
+            var INJ_T1 = U_INJ / SOLV_SPEED;                   // solvent front reaches the injector
+            var INJ_T2 = INJ_T1 + (1 - U_INJ) / SOLV_SPEED + 0.35; // plug reaches the column top
+            function startInjection(){
+              phase = "injecting"; injT = 0; injStage = 0;
+              resetRun(); refreshChrom(); updateStats();
+              plugGroup.visible = true; injRing.visible = true;
+              setStory("溶媒（移動相）は、ポンプに送り出されて配管の中を流れています。流れの向きは <strong>溶媒 → ポンプ → インジェクター → カラム → 検出器</strong> です。まず、溶媒がインジェクターまで届くのを見てください。");
+              mainBtn.textContent = "注入しています…"; mainBtn.disabled = true; mainBtn.classList.remove("glow");
+            }
+            function stepInjection(dt){
+              injT += dt / INJ_SCALE;
+              var k, i, u, p;
+              for (k = 0; k < SOLV_N; k++){
+                u = injT * SOLV_SPEED - k * 0.055;
+                if (u < 0 || u > 1){ dummy.scale.setScalar(0.0001); dummy.position.set(-4.9, 1.62, -0.4); }
+                else { p = flowCurve.getPointAt(u); dummy.position.copy(p); dummy.scale.setScalar(1); }
+                dummy.updateMatrix(); solvMesh.setMatrixAt(k, dummy.matrix);
+              }
+              solvMesh.instanceMatrix.needsUpdate = true;
+              var pulse = 0.5 + 0.5 * Math.sin(injT * 6);
+              injRingMat.opacity = 0.35 + 0.45 * pulse;
+              injRing.scale.setScalar(1 + 0.05 * pulse);
+              if (injStage === 0 && injT >= INJ_T1){
+                injStage = 1;
+                setStory("いま、インジェクターで<strong>試料が入りました（注入）</strong>。<b class='a'>青</b>と<b class='b'>橙</b>の分子の集まりが、溶媒の流れに乗って配管を通り、カラムへ向かいます。");
+              }
+              if (injStage === 1){
+                var since = injT - INJ_T1;
+                valveMat.emissiveIntensity = Math.max(0, 1.3 * (1 - since / 0.9));
+                var head = U_INJ + SOLV_SPEED * since;
+                for (var si2 = 0; si2 < 2; si2++){
+                  for (i = 0; i < PLUG_N; i++){
+                    var idx = si2 * PLUG_N + i;
+                    u = head - plugOff[idx].du;
+                    if (u < U_INJ - 0.02 || u > 1){ dummy.scale.setScalar(0.0001); dummy.position.set(-1.85, 1.03, -0.3); }
+                    else { p = flowCurve.getPointAt(Math.min(1, u)); dummy.position.set(p.x + plugOff[idx].ox, p.y + plugOff[idx].oy, p.z); dummy.scale.setScalar(1); }
+                    dummy.updateMatrix(); plugMeshes[si2].setMatrixAt(i, dummy.matrix);
+                  }
+                  plugMeshes[si2].instanceMatrix.needsUpdate = true;
+                }
+              }
+              if (injT >= INJ_T2) finishInjection();
+            }
+            function finishInjection(){
+              plugGroup.visible = false; injRing.visible = false;
+              valveMat.emissiveIntensity = 0;
+              phase = "running"; sim.state = "running"; saidMid = false;
+              ring.visible = false;
+              setStory("試料がカラムに入りました。分子たちはカラムの中の旅へ出発です。検出器のランプと、モニターの記録に注目してください。");
+              mainBtn.textContent = "測定中…"; mainBtn.disabled = true; mainBtn.classList.remove("glow");
+              updateStats();
+            }
+
             mainBtn.addEventListener("click", function(){
               if (mode === "bench" && afterReturn){
                 afterReturn = false;
@@ -711,12 +835,7 @@
                 setStory("もう一度測れます。スタートを押すと、新しい試料が流れます。");
                 mainBtn.textContent = "▶ 測定スタート"; mainBtn.classList.add("glow");
               } else if (mode === "bench" && phase === "idle"){
-                phase = "running"; sim.state = "running"; saidMid = false;
-                resetRun();
-                ring.visible = false;
-                setStory("試料を注入しました。分子たちはカラムの中の旅へ出発です。検出器のランプと、モニターの記録に注目してください。");
-                mainBtn.textContent = "測定中…"; mainBtn.disabled = true; mainBtn.classList.remove("glow");
-                updateStats();
+                startInjection();
               } else if (mode === "bench" && phase === "done"){
                 startDive();
               } else if (mode === "inside"){
@@ -842,6 +961,7 @@
                   ringMat.opacity = 0.55 + 0.4 * Math.sin(now * 0.004);
                   ring.scale.setScalar(1 + 0.03 * Math.sin(now * 0.004));
                 }
+                if (phase === "injecting"){ stepInjection(rawDt); }
                 if (sim.state === "running"){
                   // substep so the run tracks wall-clock time even at low frame rates
                   var simDt = rawDt * SIM_SPEED;
@@ -855,7 +975,7 @@
                 }
                 lampLevel = Math.max(recentDet, lampLevel - dt * 3);
                 lampMat.emissiveIntensity = 0.12 + lampLevel * 2.4;
-                pumpScr.material.emissiveIntensity = sim.state === "running" ? 0.9 : 0.55;
+                pumpScr.material.emissiveIntensity = (sim.state === "running" || phase === "injecting") ? 0.9 : 0.55;
       
                 /* column molecules → instances */
                 (function(){
@@ -940,7 +1060,10 @@
         <div class="live-line" id="presetPoint" style="display:none"></div>
       </section>
 
+      <div class="bench">
+        <div class="bench-side">
       <section class="panel" aria-label="条件">
+        <h2>パラメーター <span class="note">条件を変えて「注入して開始」で測ります。カラムとクロマトグラムは右に同時表示</span></h2>
         <div class="controls">
           <div class="ctl">
             <label for="rngB">有機溶媒 %B <output id="outB">27 %</output></label>
@@ -1019,11 +1142,13 @@
         </div>
         <div class="small" style="margin-top:6px">化合物DのON/OFFを切り替えるとシミュレーションはリセットされます。チャネリングは充填の一部に流れの速い抜け道を作り、先行する肩（ショルダー）や二山化を出します。</div>
       </details>
+        </div>
 
-      <section class="panel" aria-label="カラム">
+        <div class="bench-main">
+      <section class="panel col-flex" aria-label="カラム">
         <h2>カラム断面 <span class="note">丸＝充填剤ビーズ（表面にC18の鎖）／ 点＝分子。止まっている点は吸着中</span></h2>
         <div class="legend" id="legend"></div>
-        <canvas id="cvCol"></canvas>
+        <canvas id="cvCol" class="flexcv"></canvas>
         <div class="strip" style="margin-top:8px">
           <span>経過 <b id="stTime">0.00</b> min</span>
           <span>現在 %B <b id="stB">27</b></span>
@@ -1042,9 +1167,9 @@
         </div>
       </section>
 
-      <section class="panel" aria-label="クロマトグラム">
+      <section class="panel chrom-flex" aria-label="クロマトグラム">
         <h2>クロマトグラム <span class="note">出口に到達した分子を時間ビンで数えたもの。そのまま検出器信号になります。灰色の細線は前回（または固定した基準）のランです</span></h2>
-        <canvas id="cvChrom"></canvas>
+        <canvas id="cvChrom" class="flexcv"></canvas>
         <div class="cmp">
           <div class="cmp-diff" id="diffLine" style="display:none"></div>
           <div class="cmp-result" id="resultLine" style="display:none"></div>
@@ -1052,6 +1177,8 @@
         </div>
         <div class="live-line" id="liveLine">まだ注入していません。注入すると、出口の集計からピークが育ちます。</div>
       </section>
+        </div>
+      </div>
 
       <section class="panel" aria-label="実測値">
         <h2>実測値 <span class="note">理論式ではなく、溶出した分子の到達時間の集計から測っています。<span class="tap">点線の下線</span>の項目はタップで「分子の言葉で言うと」が出ます</span></h2>
@@ -1688,8 +1815,15 @@ function fitCanvas(cv,hCss){
   var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
   return { ctx:ctx, w:w, h:hCss };
 }
+function fitFlex(cv,fallback){
+  var w=cv.clientWidth, h=cv.clientHeight||fallback, dpr=window.devicePixelRatio||1;
+  var W=Math.round(w*dpr), H=Math.round(h*dpr);
+  if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+  var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return { ctx:ctx, w:w, h:h };
+}
 function drawCol(){
-  var f=fitCanvas(cvCol,230), ctx=f.ctx, W=f.w, H=f.h;
+  var f=fitFlex(cvCol,230), ctx=f.ctx, W=f.w, H=f.h;
   var colBg=cssVar('--col-bg'), line=cssVar('--line'), muted=cssVar('--muted'),
       bead=cssVar('--bead'), beadE=cssVar('--bead-edge'), chain=cssVar('--chain'), ink=cssVar('--ink'), accent=cssVar('--accent');
   ctx.fillStyle=colBg; ctx.fillRect(0,0,W,H);
@@ -1754,7 +1888,7 @@ function smooth(arr){
   return out;
 }
 function drawChrom(){
-  var f=fitCanvas(cvCh,250), ctx=f.ctx, W=f.w, H=f.h;
+  var f=fitFlex(cvCh,250), ctx=f.ctx, W=f.w, H=f.h;
   var line=cssVar('--line'), muted=cssVar('--muted'), grid=cssVar('--grid');
   var padL=44, padR=14, padT=14, padB=30;
   var cw=W-padL-padR, ch=H-padT-padB;
