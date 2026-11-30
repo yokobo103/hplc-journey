@@ -1894,6 +1894,7 @@ function smooth(arr){
 }
 function drawChrom(){
   var f=fitFlex(cvCh,250), ctx=f.ctx, W=f.w, H=f.h;
+  ctx.clearRect(0,0,W,H);
   var line=cssVar('--line'), muted=cssVar('--muted'), grid=cssVar('--grid');
   var padL=44, padR=14, padT=14, padB=30;
   var cw=W-padL-padR, ch=H-padT-padB;
