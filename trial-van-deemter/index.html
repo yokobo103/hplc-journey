@@ -462,7 +462,7 @@
     display:flex; align-items:baseline; gap:8px; font:inherit; }
   .xm-exp b{ font-size:.92rem; }
   .xm-exp span{ font-size:.75rem; color:var(--muted); }
-  .xm-exp.on{ border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  .xm-exp.on{ border-color:var(--accent); background:var(--panel); }
   .xm-exp:disabled{ opacity:.55; cursor:default; }
   .xm-purpose{ margin:2px 0 6px; font-size:.92rem; }
   .xm-fixed{ list-style:none; margin:0 0 6px; padding:0; }
@@ -482,6 +482,9 @@
   .xm-unit{ font-size:.82rem; color:var(--muted); }
   .xm-flowstate{ font-size:.8rem; color:var(--muted); margin:4px 0 0; min-height:1.2em; }
   .xm-run{ width:100%; margin-top:8px; font-size:1rem; padding:12px; }
+  .xm-stop{ width:100%; margin-top:6px; }
+  .xm-clear{ appearance:none; border:0; background:none; color:var(--muted); font:inherit;
+    font-size:.72rem; letter-spacing:0; cursor:pointer; text-decoration:underline; padding:2px 4px; min-height:0; }
   .xm-status{ font-size:.88rem; background:var(--panel2); border:1px solid var(--line);
     border-radius:10px; padding:8px 12px; margin-top:8px; }
   .xm-empty{ font-size:.86rem; color:var(--muted); margin:2px 0 6px; }
@@ -497,7 +500,8 @@
     align-items:flex-start; justify-content:center; overflow-y:auto; padding:26px 12px; }
   .xm-report{ background:var(--panel); color:var(--ink); border-radius:14px; box-shadow:var(--shadow);
     width:min(860px,96vw); padding:18px 22px 22px; font-size:.94rem; line-height:1.6; }
-  .xm-report-head{ display:flex; align-items:center; gap:12px; border-bottom:2px solid var(--accent); padding-bottom:8px; }
+  .xm-report-head{ display:flex; align-items:center; gap:12px; border-bottom:2px solid var(--accent); padding-bottom:8px;
+    position:sticky; top:-18px; background:var(--panel); padding-top:6px; z-index:2; }
   .xm-report-title{ flex:1 1 auto; font-size:1.12rem; font-weight:800; letter-spacing:.02em; }
   .xm-report h4{ margin:16px 0 4px; font-size:.98rem; }
   .xm-report p{ margin:2px 0; }
@@ -1362,18 +1366,19 @@
           </div>
           <p class="xm-flowstate" id="xmFlowState"></p>
           <button class="btn primary xm-run" id="xmRun" type="button">▶ この流量で注入する</button>
+          <button class="btn xm-stop" id="xmStop" type="button" style="display:none">■ 測定をやめる</button>
           <p class="xm-status" id="xmStatus">流量を選んで注入すると、真ん中の画面で分子が旅をします。終わると下に記録と点が積もります。</p>
-
-          <h3 class="sec">実験の記録</h3>
-          <div id="xmRunList"><p class="xm-empty">まだランがありません。</p></div>
-
-          <h3 class="sec">van Deemter プロット <span class="xm-hn">自分のランだけが点になります</span></h3>
-          <canvas id="xmVD" height="216"></canvas>
 
           <div class="xm-report-row">
             <button class="btn" id="xmReportBtn" type="button" disabled>実験レポートを見る</button>
             <span class="xm-progress" id="xmProgress"></span>
           </div>
+
+          <h3 class="sec">実験の記録 <button class="xm-clear" id="xmClear" type="button" style="display:none">記録を消す</button></h3>
+          <div id="xmRunList"><p class="xm-empty">まだランがありません。</p></div>
+
+          <h3 class="sec">van Deemter プロット <span class="xm-hn">自分のランだけが点になります</span></h3>
+          <canvas id="xmVD" height="216"></canvas>
         </div>
       </section>
 
@@ -3155,7 +3160,7 @@ function setMode(m){
     $('xmPanel').style.display='';
     $('zoneKnow').style.display='none';
     $('zoneCtrl').style.display='none';
-    $('xmModeNote').textContent='実験モード： 条件を固定して、流量だけを動かす実験です（試作）';
+    $('xmModeNote').textContent='実験モード： 条件を固定して、流量だけを動かす実験です';
     requestAnimationFrame(function(){ drawPlot($('xmVD')); });
   }else{
     $('xmPanel').style.display='none';
@@ -3198,6 +3203,7 @@ for(var fi=0;fi<flowBtns.length;fi++){
 /* ---------- running the experiment ---------- */
 function uiBusy(b){
   $('xmRun').disabled=b;
+  $('xmStop').style.display=b? '' : 'none';
   for(var i=0;i<flowBtns.length;i++) flowBtns[i].disabled=b;
   for(var j=0;j<modeBtns.length;j++) modeBtns[j].disabled=b;
   $('xmRun').textContent=b? '測定中…（分子の旅の終わりを待っています）' : '▶ この流量で注入する';
@@ -3213,21 +3219,30 @@ function doRun(){
   state.savedSpeed=segState('#segSpeed');
   segClick('#segSpeed','data-s','4');
   state.busy=true; uiBusy(true);
+  $('xmFlowState').textContent='流量 '+flow.toFixed(1)+' mL/min を測定中です。';
   $('xmStatus').textContent='流量 '+flow.toFixed(1)+' mL/min で注入しました。真ん中の画面で、分子が出口まで旅をするのを見ていてください。';
   $('btnRun').click();
   var t0=Date.now();
-  var iv=setInterval(function(){
+  state.iv=setInterval(function(){
     var done=$('stOut').textContent.trim()==='940' && $('btnPause').disabled;
     if(done){
-      clearInterval(iv);
+      clearInterval(state.iv); state.iv=null;
       setTimeout(function(){ finishRun(flow); },400);
     }else if(Date.now()-t0>10*60*1000){
-      clearInterval(iv);
+      clearInterval(state.iv); state.iv=null;
       restoreSpeed(); state.busy=false; uiBusy(false);
       $('xmStatus').textContent='ランが終わりませんでした。もう一度注入してみてください。';
     }
   },400);
 }
+$('xmStop').addEventListener('click',function(){
+  if(!state.busy) return;
+  if(state.iv){ clearInterval(state.iv); state.iv=null; }
+  $('btnReset').click(); /* the workbench's own reset: stops the run */
+  restoreSpeed(); state.busy=false; uiBusy(false);
+  renderFlowState();
+  $('xmStatus').textContent='測定をやめました。流量を選び直して、もう一度注入できます。';
+});
 function finishRun(flow){
   var Ns=[], ids=['A','B','C'];
   for(var i=0;i<ids.length;i++){
@@ -3251,6 +3266,7 @@ $('xmRun').addEventListener('click',doRun);
 function fmtInt(v){ return Math.round(v).toLocaleString('ja-JP'); }
 function renderRuns(){
   var box=$('xmRunList');
+  $('xmClear').style.display=state.runs.length? '' : 'none';
   if(!state.runs.length){ box.innerHTML='<p class="xm-empty">まだランがありません。</p>'; return; }
   var html='<table class="xm-runtable"><tr><th>ラン</th><th>流量（mL/min）</th><th>N（平均）</th><th>H（µm）</th></tr>';
   for(var i=state.runs.length-1;i>=0;i--){
@@ -3268,12 +3284,22 @@ function updateProgress(){
   var n=distinctFlows().length, btn=$('xmReportBtn'), tx=$('xmProgress');
   if(n>=NEED_POINTS){
     btn.disabled=false;
+    btn.classList.add('primary');       /* once the report is ready, it is the one glowing action */
+    $('xmRun').classList.remove('primary');
     tx.textContent='流量 '+n+' 点のランが揃いました。レポートが見られます。';
   }else{
     btn.disabled=true;
+    btn.classList.remove('primary');
+    $('xmRun').classList.add('primary');
     tx.textContent='レポートは、流量'+NEED_POINTS+'点ぶんのランが揃うと見られます（いま '+n+' 点、あと '+(NEED_POINTS-n)+' 点）。';
   }
 }
+$('xmClear').addEventListener('click',function(){
+  if(state.busy) return;
+  state.runs=[];
+  renderRuns(); renderFlowState(); drawPlot($('xmVD')); updateProgress();
+  $('xmStatus').textContent='記録を消しました。流量を選んで、最初から実験できます。';
+});
 
 /* ---------- van Deemter plot: the learner's own points only ---------- */
 function prepCanvas(cv,hCss){
