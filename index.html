@@ -246,9 +246,204 @@
         .bench-side{ overflow:visible; margin-bottom:14px; }
         .bench-main .panel{ display:block; }
         .bench-main canvas.flexcv{ flex:none; }
-        #cvCol{ height:230px; }
-        #cvChrom{ height:250px; }
       }
+    
+      .wb-app button, .wb-app [role="button"], .wb-app select, .wb-app summary, .wb-app input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#eef2f0; --panel:#ffffff; --panel2:#f6f8f7; --ink:#1d2628; --muted:#5d6d6f;
+        --line:#d5ddda; --accent:#0b6e6e; --accent-ink:#ffffff;
+        --a:#0284c7; --b:#d97706; --c:#dc3a2e; --d:#059669; --m:#8b9794;
+        --cmp1:#0284c7; --cmp2:#dc3a2e; --cmp3:#059669; --cmp4:#d97706; --cmp5:#7c3aed;
+        --strong:#d61c8f;
+        --bead:#cfe0da; --bead-edge:#9db8ae; --chain:#7ba294;
+        --col-bg:#fbfcfb; --grid:#e3e9e6;
+        --hl:#fff3d6; --hl-line:#d97706;
+        --shadow:0 1px 2px rgba(20,40,38,.06),0 6px 18px rgba(20,40,38,.06);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#10161a; --panel:#1a2226; --panel2:#212b30; --ink:#e7efec; --muted:#9db0ac;
+          --line:#33413f; --accent:#2bb3a3; --accent-ink:#0b1512;
+          --a:#38bdf8; --b:#fbbf24; --c:#f87171; --d:#34d399; --m:#7d8b88;
+          --cmp1:#38bdf8; --cmp2:#f87171; --cmp3:#34d399; --cmp4:#fbbf24; --cmp5:#c4b5fd;
+          --strong:#f06fc0;
+          --bead:#2c3f3a; --bead-edge:#47655c; --chain:#5d8a7c;
+          --col-bg:#151d20; --grid:#26312f;
+          --hl:#3a2f14; --hl-line:#fbbf24;
+          --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+        }
+      }
+      .wb-app{ margin:0; background:var(--bg); color:var(--ink); display:flex; flex-direction:column;
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+        line-height:1.5; font-size:13px; overflow:hidden; }
+      /* ---------- 3-zone layout ---------- */
+      main{ flex:1 1 auto; min-height:0; display:flex; gap:10px; padding:10px; }
+      .zone{ background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
+        display:flex; flex-direction:column; min-height:0; }
+      .zone-head{ flex:0 0 auto; display:flex; align-items:baseline; gap:.6em; padding:5px 12px 4px;
+        border-bottom:1px solid var(--line); }
+      .zone-head .zt{ font-size:.95rem; font-weight:800; letter-spacing:.04em; }
+      .zone-head .zn{ font-size:.72rem; color:var(--muted); }
+      #zoneKnow{ flex:0 0 308px; }
+      #zoneCtrl{ flex:0 0 322px; }
+      #zoneView{ flex:1 1 auto; min-width:0; }
+      .zone-body{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:8px 12px 10px; scrollbar-width:auto; scrollbar-color:var(--muted) transparent; }
+      .zone-body::-webkit-scrollbar{ width:9px; } .zone-body::-webkit-scrollbar-thumb{ background:var(--muted); border-radius:5px; border:2px solid var(--panel); }
+      .zone-body::-webkit-scrollbar-track{ background:var(--panel2); }
+      h3.sec{ font-size:.75rem; font-weight:800; letter-spacing:.06em; color:var(--muted); margin:6px 0 3px; }
+      h3.sec:first-child{ margin-top:0; }
+      /* ---------- left: know ---------- */
+      .preset{ display:flex; align-items:center; gap:8px; padding:2px 7px; border:1px solid var(--line);
+        border-radius:9px; background:var(--panel2); margin-bottom:3px; }
+      .preset .pt{ flex:1 1 auto; min-width:0; }
+      .preset .pt b{ font-size:.8rem; display:block; line-height:1.3; }
+      .preset .pt span{ font-size:.68rem; color:var(--muted); display:block; line-height:1.3; }
+      .btn{ appearance:none; border:1px solid var(--line); background:var(--panel2); color:var(--ink);
+        border-radius:9px; padding:6px 13px; font-size:.85rem; font-weight:700; cursor:pointer; min-height:2.4rem; }
+      .btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .btn.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .btn:disabled{ opacity:.45; cursor:default; }
+      .btn.small{ min-height:2.1rem; padding:4px 10px; font-size:.78rem; }
+      .preset .btn{ flex:0 0 auto; }
+      .newtool{ background:var(--hl); border:1px solid var(--hl-line); border-radius:9px;
+        padding:6px 9px; font-size:.8rem; font-weight:700; margin-bottom:7px; }
+      .cmp-diff{ font-size:.76rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+      .cmp-result{ font-size:.85rem; margin-top:2px; font-variant-numeric:tabular-nums; }
+      .cmp-pin{ display:flex; justify-content:flex-end; align-items:baseline; gap:10px; margin-top:2px; }
+      .cmp-pin .pinstate{ font-size:.72rem; color:var(--muted); }
+      .pinbtn{ appearance:none; border:0; background:none; color:var(--muted); font-size:.76rem; cursor:pointer;
+        text-decoration:underline dotted; padding:4px 2px; min-height:2rem; }
+      .pinbtn:hover{ color:var(--accent); }
+      .strip{ display:flex; flex-wrap:wrap; gap:2px 12px; font-size:.78rem; font-variant-numeric:tabular-nums; }
+      .strip b{ font-weight:800; }
+      .dot{ display:inline-block; width:.62em; height:.62em; border-radius:50%; margin-right:.3em; vertical-align:baseline; }
+      .live-note{ font-size:.74rem; color:var(--muted); margin-top:3px; font-variant-numeric:tabular-nums; line-height:1.45; }
+      .live-note b{ color:var(--ink); }
+      table.mtable{ width:100%; border-collapse:collapse; font-size:.72rem; font-variant-numeric:tabular-nums; }
+      table.mtable th{ color:var(--muted); font-weight:600; text-align:right; padding:2px 2px; border-bottom:1px solid var(--line); white-space:nowrap; }
+      table.mtable th:first-child{ text-align:left; }
+      table.mtable td{ text-align:right; padding:1.8px 2px; border-bottom:1px solid var(--grid); font-weight:700; white-space:nowrap; }
+      table.mtable td:first-child{ text-align:left; font-weight:800; }
+      .pairs{ display:flex; flex-direction:column; gap:5px; }
+      .pcard{ border:1px solid var(--line); border-radius:9px; padding:3px 9px; font-size:.8rem; font-variant-numeric:tabular-nums; }
+      .pcard .cap{ color:var(--muted); font-size:.72rem; margin-right:.6em; }
+      .pcard .big{ font-size:1.05rem; font-weight:800; }
+      .verdict{ font-weight:700; font-size:.76rem; margin-left:.6em; }
+      .ok{ color:#15803d; } .warn{ color:#b45309; } .bad{ color:#dc2626; }
+      @media (prefers-color-scheme: dark){ .ok{ color:#4ade80; } .warn{ color:#fbbf24; } .bad{ color:#f87171; } }
+      .track{ display:flex; flex-wrap:wrap; gap:2px 14px; font-size:.78rem; font-variant-numeric:tabular-nums; }
+      .track b{ font-weight:800; }
+      .explain{ font-size:.76rem; background:var(--panel2); border:1px dashed var(--accent); border-radius:9px; padding:6px 9px; line-height:1.5; }
+      .explain b{ color:var(--accent); }
+      .tap{ cursor:pointer; border-bottom:1px dotted var(--muted); }
+      .stopflag{ color:#b45309; font-weight:700; }
+      @media (prefers-color-scheme: dark){ .stopflag{ color:#fbbf24; } }
+      .legend{ display:flex; flex-wrap:wrap; gap:2px 10px; font-size:.7rem; line-height:1.4; }
+      details.premise{ border:1px solid var(--line); border-radius:9px; margin-top:10px; }
+      details.premise summary{ cursor:pointer; padding:5px 9px; font-weight:700; font-size:.8rem; min-height:2rem; display:flex; align-items:center; }
+      details.premise .pin{ padding:0 9px 8px; font-size:.74rem; color:var(--muted); line-height:1.55; }
+      /* ---------- center: view ---------- */
+      #glWrap{ position:relative; flex:1 1 auto; min-height:200px; border-bottom:1px solid var(--line); background:var(--col-bg); }
+      #wbGl{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+      #wbGl:active{ cursor:grabbing; }
+      #cvCol{ position:absolute; inset:0; width:100%; height:100%; display:none; }
+      .viewseg{ position:absolute; right:10px; top:8px; z-index:6; display:inline-flex;
+        border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--panel);
+        box-shadow:var(--shadow); }
+      .viewseg button{ appearance:none; border:0; background:var(--panel); color:var(--muted);
+        padding:5px 12px; font-size:.8rem; font-weight:700; cursor:pointer; min-height:2.2rem; }
+      .viewseg button.on{ background:var(--accent); color:var(--accent-ink); }
+      .viewseg button:disabled{ opacity:.45; cursor:default; }
+      #glWrap .hint3d{ position:absolute; left:10px; bottom:8px; font-size:.7rem; color:var(--muted);
+        background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:2px 8px; opacity:.92; pointer-events:none; }
+      #glWrap .cap3d{ position:absolute; left:10px; top:8px; font-size:.74rem; font-weight:700; color:var(--muted); pointer-events:none; }
+      #wbErr{ position:absolute; left:10px; right:10px; bottom:10px; display:none; z-index:9;
+        background:#7a1f1f; color:#fff; border-radius:8px; padding:.6rem .8rem; font-size:.82rem; }
+      #wbChromWrap{ flex:0 0 auto; padding:7px 12px 9px; }
+      #wbChromWrap .ch-head{ display:flex; align-items:baseline; gap:.6em; margin-bottom:2px; }
+      #wbChromWrap .ch-head b{ font-size:.85rem; }
+      #wbChromWrap .ch-head span{ font-size:.7rem; color:var(--muted); }
+      #cvChrom{ display:block; width:100%; height:238px; }
+      /* ---------- right: control ---------- */
+      #btnRun{ width:100%; font-size:1.05rem; min-height:3.4rem; border-radius:11px; margin-bottom:7px; }
+      .btnrow{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:7px; }
+      .btnrow .btn{ flex:1 1 auto; }
+      .seg{ display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+      .seg button{ appearance:none; border:0; background:var(--panel); color:var(--muted); padding:6px 12px;
+        font-size:.82rem; font-weight:700; cursor:pointer; min-height:2.4rem; }
+      .seg button.on{ background:var(--accent); color:var(--accent-ink); }
+      .seg-label{ font-size:.78rem; color:var(--muted); font-weight:600; margin-right:6px; }
+      .segrow{ display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:4px; }
+      .ctl{ margin-bottom:9px; }
+      .ctl label{ display:flex; justify-content:space-between; align-items:baseline; font-size:.83rem; font-weight:700; margin-bottom:1px; }
+      .ctl label output{ font-variant-numeric:tabular-nums; color:var(--accent); font-weight:800; }
+      .ctl .hint{ font-size:.7rem; color:var(--muted); margin-top:1px; line-height:1.4; }
+      input[type="range"]{ width:100%; accent-color:var(--accent); height:2rem; margin:0; }
+      .toolgroup{ border:1px solid transparent; border-radius:10px; padding:2px 6px 0; margin:0 -6px; }
+      .toolgroup .gname{ font-size:.72rem; font-weight:800; letter-spacing:.05em; color:var(--muted); margin:6px 0 3px; }
+      .just-unlocked{ border-color:var(--hl-line); background:var(--hl); animation:hlpulse 1.6s ease-in-out 2; }
+      @keyframes hlpulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(217,119,6,0); } 50%{ box-shadow:0 0 0 5px rgba(217,119,6,.35); } }
+      @media (prefers-reduced-motion: reduce){ .just-unlocked{ animation:none; } }
+      #unlockNote{ margin-top:12px; font-size:.78rem; color:var(--muted); background:var(--panel2);
+        border:1px dashed var(--line); border-radius:9px; padding:7px 9px; line-height:1.5; }
+      .small{ font-size:.72rem; color:var(--muted); line-height:1.5; }
+      /* ---------- experiment notebook / experiment presets ---------- */
+      .preset .pt .fx{ font-size:.68rem; color:var(--muted); display:block; line-height:1.35; }
+      .preset .pt .mv{ font-size:.72rem; color:var(--accent); font-weight:800; display:block; line-height:1.35; }
+      .nb-entry{ border:1px solid var(--line); border-radius:9px; background:var(--panel2); padding:5px 8px 6px; margin-bottom:5px; }
+      .nb-entry.sel{ border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+      .nb-head{ display:flex; align-items:center; gap:7px; }
+      .nb-no{ font-weight:800; font-size:.82rem; }
+      .nb-dot{ display:inline-block; width:.72em; height:.72em; border-radius:50%; flex:0 0 auto; }
+      .nb-check{ margin-left:auto; display:inline-flex; align-items:center; gap:4px; font-size:.74rem; color:var(--muted); cursor:pointer; padding:2px 0; }
+      .nb-check input{ width:1.05rem; height:1.05rem; accent-color:var(--accent); cursor:pointer; }
+      .nb-cond{ font-size:.72rem; color:var(--muted); font-variant-numeric:tabular-nums; line-height:1.4; }
+      .nb-res{ font-size:.78rem; line-height:1.45; font-variant-numeric:tabular-nums; }
+      .cmp-open-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:3px; }
+      /* ---------- comparison screen (overlay, fixed place) ---------- */
+      #cmpOverlay{ position:fixed; inset:0; z-index:60; background:rgba(8,18,16,.55);
+        display:flex; align-items:flex-start; justify-content:center; padding:16px; overflow-y:auto; }
+      .cmp-panel{ background:var(--panel); color:var(--ink); border-radius:14px; box-shadow:var(--shadow);
+        width:min(1080px,100%); padding:0 18px 18px; }
+      .cmp-head{ position:sticky; top:0; z-index:2; background:var(--panel); padding:10px 0 6px;
+        display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+      .cmp-head .ct{ font-size:1rem; font-weight:800; white-space:nowrap; padding-top:5px; }
+      .cmp-head .chips{ flex:1 1 300px; min-width:0; }
+      .cmp-chip{ display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); border-radius:999px;
+        padding:2px 9px; font-size:.72rem; margin:0 4px 4px 0; font-variant-numeric:tabular-nums; background:var(--panel2); }
+      .cmp-panel h4{ font-size:.86rem; margin:13px 0 4px; }
+      .cmp-panel h4 .hn{ font-size:.72rem; color:var(--muted); font-weight:600; }
+      #cvCmp{ display:block; width:100%; height:252px; }
+      #cvVD{ display:block; width:100%; height:216px; }
+      .tscroll{ overflow-x:auto; }
+      table.ctable{ border-collapse:collapse; font-size:.76rem; font-variant-numeric:tabular-nums; min-width:100%; }
+      table.ctable th, table.ctable td{ border:1px solid var(--grid); padding:3px 8px; text-align:right; white-space:nowrap; }
+      table.ctable th:first-child{ text-align:left; color:var(--muted); font-weight:700; background:var(--panel2); }
+      table.ctable thead th{ text-align:right; font-weight:800; background:var(--panel2); }
+      table.ctable td.diff{ background:var(--hl); font-weight:800; }
+      /* ---------- narrow screens: stack (page scroll allowed only here) ---------- */
+      @media (max-width:980px){
+        .wb-app{ height:auto; overflow:visible; } .wb-sec{ height:auto; }
+        main{ flex-direction:column; }
+        #zoneKnow,#zoneCtrl{ flex:0 0 auto; }
+        #zoneView{ order:-1; }
+        #glWrap{ min-height:300px; flex:0 0 300px; }
+        .zone-body{ overflow:visible; }
+      }
+    
+      /* ---------- merged page: workbench section + notebook drawer ---------- */
+      .wb-sec{ height:100vh; display:flex; flex-direction:column; padding:0 10px 10px; }
+      .wb-sec .honpen-head{ flex:0 0 auto; margin:10px 2px 6px; }
+      .wb-app{ flex:1 1 auto; min-height:0; border-top:1px solid var(--line); }
+      .newtool{ transition:opacity .5s; padding:4px 9px; font-size:.76rem; }
+      details.nb-drawer{ border:1px solid var(--line); border-radius:9px; margin-top:10px; }
+      details.nb-drawer summary{ cursor:pointer; padding:5px 9px; font-weight:700; font-size:.8rem; display:flex; align-items:center; gap:.6em; flex-wrap:wrap; }
+      details.nb-drawer .nb-note{ font-weight:400; font-size:.7rem; color:var(--muted); }
+      details.nb-drawer .nb-count{ margin-left:auto; font-size:.74rem; color:var(--accent); font-weight:800; }
+      details.nb-drawer > div{ margin-left:9px; margin-right:9px; }
+      details.nb-drawer > div:last-child{ margin-bottom:8px; }
+
     </style>
   </head>
   <body>
@@ -1051,174 +1246,251 @@
           });
           </script>
 
+          </div><!-- /.wrap -->
+
+<section class="wb-sec" aria-label="本編">
       <div class="honpen-head" id="honpen">
-        <h2>本編 ― 条件を変えて測る作業台</h2>
-        <p>プロローグで見た「流れる → くっつく → 留まる → 離れる」の確率を、%B・温度・流量・注入量などで変えて測る作業台です。ピークの位置・幅・分離は、全部その確率の集計から出てきます。</p>
+        <h2>本編 ― 3Dカラム作業台</h2>
+        <p>プロローグで潜ったカラムの中が、そのまま作業台になりました。%B・温度・流量などを変えて注入し、ピークの位置・幅・分離が確率の集計からどう育つかを測ります。比べた記録は実験ノートに残ります。</p>
       </div>
+      <div class="wb-app">
+<main>
+      <!-- ================= 左：知る場所 ================= -->
+      <section class="zone" id="zoneKnow" aria-label="知る場所">
+        <div class="zone-head"><span class="zt">知る</span><span class="zn">プリセット・結果・実験ノート・実測値はこちら</span></div>
+        <div class="zone-body">
+          <div class="newtool" id="newToolLine" style="display:none"></div>
+          <h3 class="sec">学び別プリセット（知りたいことから入る）</h3>
+          <div class="preset"><div class="pt"><b>保持の正体</b></div><button class="btn small" data-preset="retention">セットする</button></div>
+          <div class="preset"><div class="pt"><b>分離を詰める</b></div><button class="btn small" data-preset="separation">セットする</button></div>
+          <div class="preset"><div class="pt"><b>テーリングを見たい</b></div><button class="btn small" data-preset="tailing">セットする</button></div>
+          <div class="preset"><div class="pt"><b>pHで保持が消える</b></div><button class="btn small" data-preset="ph">セットする</button></div>
+          <div class="preset"><div class="pt"><b>グラジエントの圧縮</b></div><button class="btn small" data-preset="gradient">セットする</button></div>
+          <div class="live-note" id="presetPoint" style="display:none"></div>
 
-      <section class="panel" aria-label="学び別プリセット">
-        <h2>学び別プリセット <span class="note">「何を学びたいか」で選ぶと条件をセットします。比較が要るものは基準ランを自動で走らせ、灰色のゴーストにします。実行（注入）は自分で押してください</span></h2>
-        <div class="preset-grid">
-          <div class="preset"><h3>保持の正体</h3><p>%Bを上げると、なぜ全員が早く出てくるのか</p><button class="btn" data-preset="retention">セットする</button></div>
-          <div class="preset"><h3>分離を詰める</h3><p>保持を伸ばして、ピークの間隔とRsがどう変わるか</p><button class="btn" data-preset="separation">セットする</button></div>
-          <div class="preset"><h3>テーリングを見たい</h3><p>ピークの後ろに裾が伸びる理由を分子で見る</p><button class="btn" data-preset="tailing">セットする</button></div>
-          <div class="preset"><h3>pHで保持が消える</h3><p>塩基性化合物Dの保持がpHで消える様子</p><button class="btn" data-preset="ph">セットする</button></div>
-          <div class="preset"><h3>グラジエントの圧縮</h3><p>遅いピークが締まって鋭くなる理由</p><button class="btn" data-preset="gradient">セットする</button></div>
-        </div>
-        <div class="live-line" id="presetPoint" style="display:none"></div>
-      </section>
+          <h3 class="sec">実験プリセット（比べる実験）</h3>
+          <div class="preset"><div class="pt"><b>van Deemter実験</b></div><button class="btn small" data-exp="vd">実験する</button></div>
+          <div class="preset"><div class="pt"><b>温度実験</b></div><button class="btn small" data-exp="temp">実験する</button></div>
+          <div class="preset"><div class="pt"><b>%B実験</b></div><button class="btn small" data-exp="bpc">実験する</button></div>
+          <div class="live-note" id="expPoint" style="display:none"></div>
 
-      <div class="bench">
-        <div class="bench-side">
-      <section class="panel" aria-label="条件">
-        <h2>パラメーター <span class="note">条件を変えて「注入して開始」で測ります。カラムとクロマトグラムは右に同時表示</span></h2>
-        <div class="controls">
-          <div class="ctl">
-            <label for="rngB">有機溶媒 %B <output id="outB">27 %</output></label>
-            <input type="range" id="rngB" min="5" max="90" step="1" value="27" />
-            <div class="hint">上げると くっつく確率↓・滞在時間↓ → 全員早く出る</div>
-          </div>
-          <div class="ctl">
-            <label for="rngT">カラム温度 <output id="outT">25 ℃</output></label>
-            <input type="range" id="rngT" min="20" max="65" step="1" value="25" />
-            <div class="hint">上げると 離れる（脱着）が速くなる</div>
-          </div>
-          <div class="ctl">
-            <label for="rngF">流量 <output id="outF">1.5 mL/min</output></label>
-            <input type="range" id="rngF" min="0.4" max="2.0" step="0.1" value="1.5" />
-            <div class="hint">流れている間の速さそのものが変わる（t<sub>0</sub>が変わる）</div>
-          </div>
-          <div class="ctl">
-            <label for="rngLoad">注入量 <output id="outLoad">1.0 ×</output></label>
-            <input type="range" id="rngLoad" min="0.5" max="5" step="0.5" value="1" />
-            <div class="hint">吸着点には容量があります。増やすと入口付近が飽和し、くっつけなかった分子が先行してフロンティングが出ます（過負荷）</div>
-          </div>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn primary" id="btnRun">▶ 注入して開始</button>
-          <button class="btn" id="btnPause" disabled>一時停止</button>
-          <button class="btn" id="btnReset">リセット</button>
-          <button class="btn" id="btnCondReset">条件をリセット</button>
-          <span class="seg-label">速さ</span>
-          <span class="seg" id="segSpeed">
-            <button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button>
-          </span>
-          <span class="small">条件は実行中に変えてもOK。その瞬間から確率が変わります（途中で%Bを上げる＝簡易グラジエント）。</span>
-        </div>
-      </section>
-
-      <details class="panel" id="phenPanel">
-        <summary>現象を起こす <span class="note">全部OFF・中立が標準条件です。ピークの「崩れ方」を再現する道具箱（通常は閉じたままでOK）</span></summary>
-        <div class="controls" style="margin-top:10px">
-          <div class="ctl">
-            <label for="rngStrong">強い吸着点の量 <output id="outStrong">0 %</output></label>
-            <input type="range" id="rngStrong" min="0" max="4" step="0.5" value="0" />
-            <div class="hint">ビーズの一部にある、滞在時間が桁違いに長い吸着点（シラノール様）。捕まった分子だけ遅れてテーリングが出ます</div>
-          </div>
-          <div class="ctl">
-            <label for="rngPH">pH（化合物D用） <output id="outPH">7.0</output></label>
-            <input type="range" id="rngPH" min="2" max="11" step="0.1" value="7" />
-            <div class="hint">塩基性化合物D（pKa 8.2）は、イオン形ではほぼ保持されず、中性形で保持されます</div>
-          </div>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <span class="seg-label">溶出モード</span>
-          <span class="seg" id="segGrad">
-            <button data-g="iso" class="on">アイソクラティック</button><button data-g="grad">グラジエント</button>
-          </span>
-          <button class="btn" id="tglD" aria-pressed="false">化合物Dを入れる: OFF</button>
-          <button class="btn" id="tglChan" aria-pressed="false">チャネリング（抜け道）: OFF</button>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn" id="btnStop" disabled>流れを止める</button>
-          <span class="small">ストップフロー実験用: 止めている間、分子は流れず拡散だけで広がり続けます。再開すると、その分だけピークが太くなります。</span>
-        </div>
-        <div class="controls" id="gradCtl" style="display:none; margin-top:10px">
-          <div class="ctl">
-            <label for="rngGB0">開始 %B <output id="outGB0">10 %</output></label>
-            <input type="range" id="rngGB0" min="5" max="60" step="1" value="10" />
-          </div>
-          <div class="ctl">
-            <label for="rngGB1">終了 %B <output id="outGB1">85 %</output></label>
-            <input type="range" id="rngGB1" min="40" max="95" step="1" value="85" />
-          </div>
-          <div class="ctl">
-            <label for="rngGT">グラジエント時間 <output id="outGT">5.0 min</output></label>
-            <input type="range" id="rngGT" min="1" max="10" step="0.5" value="5" />
-            <div class="hint">注入と同時に開始 %B → 終了 %B へ直線で上げます。遅いピークほど強い溶媒に追いつかれて締まります（ピーク圧縮）</div>
-          </div>
-        </div>
-        <div class="small" style="margin-top:6px">化合物DのON/OFFを切り替えるとシミュレーションはリセットされます。チャネリングは充填の一部に流れの速い抜け道を作り、先行する肩（ショルダー）や二山化を出します。</div>
-      </details>
-        </div>
-
-        <div class="bench-main">
-      <section class="panel col-flex" aria-label="カラム">
-        <h2>カラム断面 <span class="note">丸＝充填剤ビーズ（表面にC18の鎖）／ 点＝分子。止まっている点は吸着中</span></h2>
-        <div class="legend" id="legend"></div>
-        <canvas id="cvCol" class="flexcv"></canvas>
-        <div class="strip" style="margin-top:8px">
-          <span>経過 <b id="stTime">0.00</b> min</span>
-          <span>現在 %B <b id="stB">27</b></span>
-          <span>カラム内 <b id="stIn">0</b> 個</span>
-          <span>うち吸着中 <b id="stAds">0</b> 個</span>
-          <span>溶出済み <b id="stOut">0</b> 個</span>
-          <span class="tap" data-k="t0">t<sub>0</sub>マーカー到達 <b id="stT0">—</b></span>
-          <span class="stopflag" id="stFlow" style="display:none">● 流れ停止中（拡散のみ）</span>
-        </div>
-        <div class="track" style="margin-top:8px">
-          <span>🔍 注目分子（化合物Bの1個を追跡）:</span>
-          <span>状態 <b id="trState">未注入</b></span>
-          <span>吸着した回数 <b id="trCount">0</b> 回</span>
-          <span>止まっていた時間 <b id="trAdsT">0.00</b> min</span>
-          <span>進んだ距離 <b id="trProg">0</b> %</span>
-        </div>
-      </section>
-
-      <section class="panel chrom-flex" aria-label="クロマトグラム">
-        <h2>クロマトグラム <span class="note">出口に到達した分子を時間ビンで数えたもの。そのまま検出器信号になります。灰色の細線は前回（または固定した基準）のランです</span></h2>
-        <canvas id="cvChrom" class="flexcv"></canvas>
-        <div class="cmp">
+          <h3 class="sec">結果</h3>
           <div class="cmp-diff" id="diffLine" style="display:none"></div>
           <div class="cmp-result" id="resultLine" style="display:none"></div>
           <div class="cmp-pin"><span class="pinstate" id="pinState"></span><button class="pinbtn" id="btnPin" style="display:none">この形を覚える</button></div>
-        </div>
-        <div class="live-line" id="liveLine">まだ注入していません。注入すると、出口の集計からピークが育ちます。</div>
-      </section>
-        </div>
-      </div>
 
-      <section class="panel" aria-label="実測値">
-        <h2>実測値 <span class="note">理論式ではなく、溶出した分子の到達時間の集計から測っています。<span class="tap">点線の下線</span>の項目はタップで「分子の言葉で言うと」が出ます</span></h2>
-        <div class="metrics" id="metrics"></div>
-        <div class="pairs" id="pairs"></div>
-        <div class="explain" id="explainBox">「分子の言葉で言うと」: 実測値の項目（t<sub>0</sub>・tR・k・N・Tf・α・Rs）をタップすると、その量が分子の世界で何を数えているかを表示します。</div>
+          <details class="nb-drawer" id="nbDrawer">
+            <summary>実験ノートと比較<span class="nb-note">完走するたびに自動で1件残ります（最大20件）</span><span class="nb-count" id="nbCount"></span></summary>
+            <div class="small" id="noteEmpty">まだ記録がありません。</div>
+            <div id="noteList"></div>
+            <div class="cmp-open-row"><button class="btn" id="btnCompare" disabled>選んだランを比べる</button><span class="small" id="cmpSelInfo"></span></div>
+            <div class="cmp-pin"><button class="pinbtn" id="btnNbClear" style="display:none">記録を全部消す</button></div>
+          </details>
+
+          <h3 class="sec">ライブ状態</h3>
+          <div class="strip">
+            <span>経過 <b id="stTime">0.00</b> min</span>
+            <span>現在 %B <b id="stB">27</b></span>
+            <span>カラム内 <b id="stIn">0</b> 個</span>
+            <span>うち吸着中 <b id="stAds">0</b> 個</span>
+            <span>溶出済み <b id="stOut">0</b> 個</span>
+            <span class="tap" data-k="t0">t<sub>0</sub>マーカー到達 <b id="stT0">—</b></span>
+            <span class="stopflag" id="stFlow" style="display:none">● 流れ停止中（拡散のみ）</span>
+          </div>
+          <div class="live-note" id="liveLine">まだ注入していません。注入すると、出口の集計からピークが育ちます。</div>
+
+          <h3 class="sec">実測値（溶出した分子の集計から）</h3>
+          <div id="metrics"></div>
+          <div class="pairs" id="pairs" style="margin-top:6px"></div>
+
+          <h3 class="sec">注目分子（化合物Bの1個）</h3>
+          <div class="track">
+            <span>状態 <b id="trState">未注入</b></span>
+            <span>吸着した回数 <b id="trCount">0</b> 回</span>
+            <span>止まっていた時間 <b id="trAdsT">0.00</b> min</span>
+            <span>進んだ距離 <b id="trProg">0</b> %</span>
+          </div>
+
+          <h3 class="sec">用語の説明</h3>
+          <div class="explain" id="explainBox">実測値の項目名（t<sub>0</sub>・tR・k・N・Tf・α・Rs）をタップすると、「分子の言葉で言うと」を表示します。</div>
+
+          <h3 class="sec">凡例</h3>
+          <div class="legend" id="legend"></div>
+
+          <details class="premise">
+            <summary>シミュレーションの前提</summary>
+            <div class="pin">各分子は移動相では流れに乗り、ビーズに近づいたとき確率で吸着（確率は化合物の疎水性と%Bで変化）、吸着中は確率で脱着（温度と%Bで変化）します。強い吸着（吸着のたびに確率で起きる、長く留まる吸着）・吸着点の容量・縦方向拡散・有限の吸着/脱着速度も確率過程として入っています。1回の実行で 保持しないマーカー40個＋各化合物300個（化合物Dを入れた場合は+300個）を注入します。ピークの位置・幅・分離はすべて、この確率の集計（実測）から出てきます。</div>
+          </details>
+        </div>
       </section>
 
-      <section class="panel" aria-label="van Deemterプロット">
-        <h2>van Deemter プロット <span class="note">完走するたびに、そのランの流量と実測N（A・B・Cの平均）から段高さ H = カラム長150mm ÷ N を計算して1点記録します</span></h2>
+      <!-- ================= 中央：見る場所 ================= -->
+      <section class="zone" id="zoneView" aria-label="見る場所">
+        <div class="zone-head"><span class="zt">見る</span><span class="zn">カラムの中とクロマトグラムはこちら</span></div>
+        <div id="glWrap">
+          <canvas id="wbGl"></canvas>
+          <canvas id="cvCol"></canvas>
+          <span class="cap3d" id="capView">カラム内部（入口 → 出口）</span>
+          <div class="viewseg" role="group" aria-label="見方の切り替え">
+            <button id="btnView3d" class="on">3D</button><button id="btnView2d">2D 断面</button>
+          </div>
+          <span class="hint3d" id="hintView">ドラッグで回転 ・ ホイールでズーム ・ ダブルクリックで視点リセット</span>
+          <div id="wbErr"></div>
+        </div>
+        <div id="wbChromWrap">
+          <div class="ch-head"><b>クロマトグラム</b><span>出口に到達した分子を時間ビンで数えたもの。灰色の細線は前回（または固定した基準）のラン</span></div>
+          <canvas id="cvChrom"></canvas>
+        </div>
+      </section>
+
+      <!-- ================= 右：いじる場所 ================= -->
+      <section class="zone" id="zoneCtrl" aria-label="いじる場所">
+        <div class="zone-head"><span class="zt">試す</span><span class="zn">注入とパラメーターはこちらだけ</span></div>
+        <div class="zone-body">
+          <button class="btn primary" id="btnRun">▶ 注入して開始</button>
+          <div class="btnrow">
+            <button class="btn" id="btnPause" disabled>一時停止</button>
+            <button class="btn" id="btnStop" disabled>流れを止める</button>
+          </div>
+          <div class="btnrow">
+            <button class="btn" id="btnReset">リセット</button>
+            <button class="btn" id="btnCondReset">条件をリセット</button>
+          </div>
+          <div class="segrow">
+            <span class="seg-label">速さ</span>
+            <span class="seg" id="segSpeed">
+              <button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button>
+            </span>
+          </div>
+          <p class="small">条件は実行中に変えてもOK。その瞬間から確率が変わります（途中で%Bを上げる＝簡易グラジエント）。流れを止めると、分子は流れず拡散だけで広がり続けます（ストップフロー）。</p>
+
+          <div class="toolgroup" id="grpB">
+            <div class="gname">移動相</div>
+            <div class="ctl">
+              <label for="rngB">有機溶媒 %B <output id="outB">27 %</output></label>
+              <input type="range" id="rngB" min="5" max="90" step="1" value="27" />
+              <div class="hint">上げると くっつく確率↓・滞在時間↓ → 全員早く出る</div>
+            </div>
+          </div>
+
+          <div class="toolgroup" id="grpFlow" style="display:none">
+            <div class="gname">流量</div>
+            <div class="ctl">
+              <label for="rngF">流量 <output id="outF">1.5 mL/min</output></label>
+              <input type="range" id="rngF" min="0.4" max="2.0" step="0.1" value="1.5" />
+              <div class="hint">流れている間の速さそのものが変わる（t<sub>0</sub>が変わる）</div>
+            </div>
+          </div>
+
+          <div class="toolgroup" id="grpTemp" style="display:none">
+            <div class="gname">温度</div>
+            <div class="ctl">
+              <label for="rngT">カラム温度 <output id="outT">25 ℃</output></label>
+              <input type="range" id="rngT" min="20" max="65" step="1" value="25" />
+              <div class="hint">上げると 離れる（脱着）が速くなる</div>
+            </div>
+          </div>
+
+          <div class="toolgroup" id="grpDPH" style="display:none">
+            <div class="gname">化合物D と pH</div>
+            <div class="btnrow">
+              <button class="btn" id="tglD" aria-pressed="false">化合物Dを入れる: OFF</button>
+            </div>
+            <div class="ctl">
+              <label for="rngPH">pH（化合物D用） <output id="outPH">7.0</output></label>
+              <input type="range" id="rngPH" min="2" max="11" step="0.1" value="7" />
+              <div class="hint">塩基性化合物D（pKa 8.2）は、イオン形ではほぼ保持されず、中性形で保持されます</div>
+            </div>
+          </div>
+
+          <div class="toolgroup" id="grpCol" style="display:none">
+            <div class="gname">カラムの種類（固定相）</div>
+            <div class="segrow">
+              <span class="seg" id="segCol">
+                <button data-c="C18" class="on">C18</button><button data-c="PHENYL">フェニル</button><button data-c="PFP">PFP</button>
+              </span>
+            </div>
+            <p class="small">固定相が変わると、化合物ごとの「くっつきやすさ」の比率が変わります（αが動くのはここ）。数値はモンテカルロの実測のままです。</p>
+          </div>
+
+          <div class="toolgroup" id="grpPhenom" style="display:none">
+            <div class="gname">現象の道具（ピークの崩れ方を再現）</div>
+            <div class="ctl">
+              <label for="rngStrong">強い吸着が起こる確率 <output id="outStrong">0 %</output></label>
+              <input type="range" id="rngStrong" min="0" max="4" step="0.5" value="0" />
+              <div class="hint">吸着が起きるたびに、この確率で「桁違いに長く留まる吸着」が起きます（シラノール様の吸着点に捕まるイメージ）。捕まった分子だけ遅れてテーリングが出ます</div>
+            </div>
+            <div class="ctl">
+              <label for="rngLoad">注入量 <output id="outLoad">1.0 ×</output></label>
+              <input type="range" id="rngLoad" min="0.5" max="5" step="0.5" value="1" />
+              <div class="hint">吸着点には容量があります。増やすと入口付近が飽和し、くっつけなかった分子が先行してフロンティングが出ます（過負荷）</div>
+            </div>
+            <div class="btnrow">
+              <button class="btn" id="tglChan" aria-pressed="false">チャネリング（抜け道）: OFF</button>
+            </div>
+            <div class="segrow">
+              <span class="seg-label">溶出モード</span>
+              <span class="seg" id="segGrad">
+                <button data-g="iso" class="on">アイソクラティック</button><button data-g="grad">グラジエント</button>
+              </span>
+            </div>
+            <div id="gradCtl" style="display:none; margin-top:6px">
+              <div class="ctl">
+                <label for="rngGB0">開始 %B <output id="outGB0">10 %</output></label>
+                <input type="range" id="rngGB0" min="5" max="60" step="1" value="10" />
+              </div>
+              <div class="ctl">
+                <label for="rngGB1">終了 %B <output id="outGB1">85 %</output></label>
+                <input type="range" id="rngGB1" min="40" max="95" step="1" value="85" />
+              </div>
+              <div class="ctl">
+                <label for="rngGT">グラジエント時間 <output id="outGT">5.0 min</output></label>
+                <input type="range" id="rngGT" min="1" max="10" step="0.5" value="5" />
+                <div class="hint">注入と同時に開始 %B → 終了 %B へ直線で上げます。遅いピークほど強い溶媒に追いつかれて締まります（ピーク圧縮）</div>
+              </div>
+            </div>
+            <p class="small">化合物DのON/OFFを切り替えるとシミュレーションはリセットされます。チャネリングは充填の一部に流れの速い抜け道を作り、先行する肩（ショルダー）や二山化を出します。</p>
+          </div>
+
+          <div id="unlockNote">完走するたびに新しい道具が増えます（あと <b id="unlockLeft">5</b> 種）</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= 比較確認画面（開く場所は実験ノートのボタンで固定） ================= -->
+    <div id="cmpOverlay" style="display:none">
+      <div class="cmp-panel" role="dialog" aria-label="比較確認画面">
+        <div class="cmp-head">
+          <span class="ct">比べる</span>
+          <span class="chips" id="cmpChips"></span>
+          <button class="btn small" id="btnCmpClose">← もどる</button>
+        </div>
+        <h4>重ねたクロマトグラム <span class="hn">色は上のチップと対応しています</span></h4>
+        <canvas id="cvCmp"></canvas>
+        <h4>条件 <span class="hn">色がついたセル = 左端のランと違う条件（変えたのはここ）</span></h4>
+        <div class="tscroll" id="cmpCondTable"></div>
+        <h4>実測値</h4>
+        <div class="tscroll" id="cmpMetrics"></div>
+        <h4>van Deemter プロット <span class="hn">自分の完走ランだけが点になります</span></h4>
         <canvas id="cvVD"></canvas>
-        <div class="live-line" id="vdNote">まだ記録がありません。流量を変えて何回か完走すると、自分のデータで曲線が育ちます。速すぎる側でHが悪化するのが「物質移動の遅れ（C項）」です。</div>
-      </section>
+        <div class="small">流量以外が同じ条件のラン同士だけが線でつながります。段高さ H = カラム長 150 mm ÷ N（化合物A・B・Cの実測Nの平均）です。</div>
+      </div>
+    </div>
+      </div><!-- /.wb-app -->
+    </section>
 
-      <section class="panel reading" aria-label="読み解き">
-        <h2>読み解き</h2>
-        <ul>
-          <li><b>k（保持係数）</b>は「固定相にいた時間 ÷ 移動相にいた時間」。注目分子の「止まっていた時間」と「進んだ時間」の比が、そのまま集団平均のkになります。</li>
-          <li><b>α（分離係数）</b>は隣同士のkの比＝「くっつきやすさ」の差。%Bや温度ではほぼ変わらず、化合物の性質で決まります。</li>
-          <li><b>ピークの幅</b>は統計のばらつき。吸着・脱着の回数が多いほど平均化されて幅は相対的に細くなり、これが段数Nの正体です。</li>
-          <li><b>Rs（分離度）</b>は「ピークの間隔 ÷ 平均の幅」。間隔はαとk、幅はNで決まる——分離の3要素が全部、吸着と脱着の統計から出てきます。</li>
-          <li><b>テーリング</b>は形の演出ではなく「強い吸着点に捕まった分子の遅れ」の集計です。Tf（ピーク5%の高さでの後ろ半分÷前半分）が1を超えて伸びていきます。</li>
-          <li><b>過負荷</b>では吸着点の取り合いが起きます。入口で飽和すると、くっつけなかった分子が先行し、ピークの頂点が前に倒れます（フロンティング）。</li>
-          <li><b>段高さH</b>は「ピークの広がりをカラム長で割ったもの」。流量を上げすぎると吸着・脱着の繰り返しが追いつかず、1回ごとの滞在のばらつきが残ってHが悪化します。</li>
-        </ul>
-      </section>
-      <p class="small">モデル: 各分子は移動相では流れに乗り、ビーズに近づいたとき確率で吸着（確率は化合物の疎水性と%Bで変化）、吸着中は確率で脱着（温度と%Bで変化）。強い吸着点・吸着点の容量・縦方向拡散・有限の吸着/脱着速度も確率過程として入っています。1回の実行で 保持しないマーカー40個＋各化合物300個（化合物Dを入れた場合は+300個）を注入します。</p>
+    <div class="wrap">
       <footer class="site-footer">© 2026 よこぼのAIラボ ・ <a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener noreferrer">よこぼのAIラボ</a> ・ 教育目的のシミュレーションです</footer>
     </div>
 <script>
 (function(){
 "use strict";
+/* ================================================================
+   シミュレーション中核は公開版「分子の旅」本編からの忠実な移植。
+   関数名・定数・Math.random の消費順序を変えていない。
+   追加は「カラムの種類」の K0 倍率（C18 は全成分 ×1.0 で正本と一致）と
+   段階的な道具の解放だけ。
+   ================================================================ */
 /* ---------- species ---------- */
 var SPECIES=[
  {id:'M', name:'t0マーカー', tag:'保持しない', H:0,    K0:0,    css:'--m', col:'#8b9794', n:40},
@@ -1232,6 +1504,14 @@ function activeAnalytes(){ return dOn?['A','B','C','D']:['A','B','C']; }
 function spById(id){ for(var i=0;i<SPECIES.length;i++) if(SPECIES[i].id===id) return SPECIES[i]; return null; }
 function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 function refreshColors(){ for(var i=0;i<SPECIES.length;i++) SPECIES[i].col=cssVar(SPECIES[i].css)||SPECIES[i].col; }
+
+/* ---------- column type (new parameter): per-species K0 multiplier ---------- */
+var COLMULT={
+  C18:   { A:1.0,  B:1.0,  C:1.0,  D:1.0  },
+  PHENYL:{ A:1.05, B:1.45, C:0.80, D:1.20 },
+  PFP:   { A:0.85, B:1.15, C:1.55, D:0.90 }
+};
+var colType='C18';
 
 /* ---------- model constants (calibrated) ---------- */
 var DFLOW=3;        /* longitudinal diffusion while flowing (van Deemter B term) */
@@ -1273,7 +1553,6 @@ function nearestBead(x,y){
 /* ---------- state ---------- */
 var mols=[], exits={}, bins={}, binW=0.04, simTime=0, running=false, paused=false, finished=false, speed=1, tracked=null, lastUi=0;
 var gradMode=false, dOn=false, chanOn=false, flowStopped=false;
-var injFlow=1, vdRecorded=true, vdPoints=[];
 var lastSnap=null, pinSnap=null, ghostNow=null, runSettings=null, instant=false;
 function resetSim(){
   mols=[]; exits={}; bins={}; simTime=0; finished=false; tracked=null; flowStopped=false;
@@ -1313,10 +1592,11 @@ syncOut();
    k_target: retention factor implied by the two rates (kon/koff).
    %B up  -> kon down (stick less often) AND koff up (shorter stay).
    Temp up -> koff up. Hydrophobicity -> K0 and slower desorption.
-   Compound D: only the neutral (un-ionized) fraction is retained. */
+   Compound D: only the neutral (un-ionized) fraction is retained.
+   Column type multiplies K0 per species (C18 = all 1.0, identical to the original). */
 function rates(sp,c){
   var phi=c.B/100;
-  var kT=sp.K0*Math.pow(10,-2.3*(phi-0.35))*Math.exp(-0.016*(c.T-30));
+  var kT=sp.K0*(COLMULT[colType][sp.id]||1)*Math.pow(10,-2.3*(phi-0.35))*Math.exp(-0.016*(c.T-30));
   if(sp.id==='D'){ var fracN=1/(1+Math.pow(10, sp.pKa - c.pH)); kT*=fracN; }
   var koff=75*Math.exp(1.15*(phi-0.35))*Math.exp(0.030*(c.T-30))/Math.pow(sp.H||1,0.35);
   return { kT:kT, koff:koff, kon:kT*koff };
@@ -1339,7 +1619,6 @@ function inject(){
     }
   }
   running=true; paused=false; finished=false;
-  injFlow=+rngF.value; vdRecorded=false;
   document.getElementById('btnRun').textContent='↻ もう一度注入';
   var bp=document.getElementById('btnPause'); bp.disabled=false; bp.textContent='一時停止';
   var bs=document.getElementById('btnStop'); bs.disabled=false; bs.textContent='流れを止める';
@@ -1354,6 +1633,7 @@ document.getElementById('btnStop').addEventListener('click',function(){
   this.textContent=flowStopped?'流れを再開':'流れを止める';
 });
 document.getElementById('btnReset').addEventListener('click',function(){
+  if(typeof expBusy!=='undefined'&&expBusy) return;
   resetSim(); running=false; paused=false;
   document.getElementById('btnRun').textContent='▶ 注入して開始';
   document.getElementById('btnPause').disabled=true;
@@ -1370,6 +1650,12 @@ document.getElementById('segGrad').addEventListener('click',function(e){
   gradMode=(b.dataset.g==='grad');
   var bs=this.querySelectorAll('button'); for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on',bs[i]===b);
   document.getElementById('gradCtl').style.display=gradMode?'':'none';
+  updateDiff();
+});
+document.getElementById('segCol').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  colType=b.dataset.c;
+  var bs=this.querySelectorAll('button'); for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on',bs[i]===b);
   updateDiff();
 });
 document.getElementById('tglD').addEventListener('click',function(){
@@ -1444,7 +1730,6 @@ function step(dt){
     finished=true; running=false;
     document.getElementById('btnPause').disabled=true;
     document.getElementById('btnStop').disabled=true;
-    recordVD();
     onRunFinished();
   }
 }
@@ -1494,29 +1779,13 @@ function peakShape(id){
   return { apex:apex, Tf:(W<bw*1.5?null:W/(2*f)) };
 }
 
-/* ---------- van Deemter accumulation ---------- */
-function recordVD(){
-  if(vdRecorded) return; vdRecorded=true;
-  if(instant) return; /* preset baseline runs do not add van Deemter points */
-  var Ns=[], i, st;
-  for(i=0;i<ANALYTES.length;i++){ st=analyteStats(ANALYTES[i]); if(st&&st.N!==undefined) Ns.push(st.N); }
-  if(Ns.length<2) return;
-  var mN=0; for(i=0;i<Ns.length;i++) mN+=Ns[i]; mN/=Ns.length;
-  var H=150000/mN; /* column length 150 mm, in micrometres */
-  vdPoints.push({ F:injFlow, H:H });
-  var sorted=vdPoints.slice().sort(function(a,b){ return a.H-b.H; });
-  document.getElementById('vdNote').innerHTML='記録 <b>'+vdPoints.length+'</b> 点。最新: 流量 '+injFlow.toFixed(1)+' mL/min → H = <b>'+H.toFixed(0)+' µm</b>。'+
-    (vdPoints.length>=3 ? 'いま一番小さいHは流量 '+sorted[0].F.toFixed(1)+' mL/min の '+sorted[0].H.toFixed(0)+' µm です。速い側で点が上がっていれば、それが物質移動の遅れ（C項）です。' : '流量を変えてあと'+(3-vdPoints.length)+'回完走すると、形が見えてきます。');
-  drawVD();
-}
-
 /* ---------- comparison: auto ghost / diff line / result line / pin ---------- */
 function readSettings(){
   return { B:+rngB.value, T:+rngT.value, F:+rngF.value, load:+rngLoad.value,
     strong:+rngStrong.value, pH:+rngPH.value, grad:gradMode,
-    GB0:+rngGB0.value, GB1:+rngGB1.value, GT:+rngGT.value, dOn:dOn, chan:chanOn };
+    GB0:+rngGB0.value, GB1:+rngGB1.value, GT:+rngGT.value, dOn:dOn, chan:chanOn, col:colType };
 }
-var DEFAULTS={ B:27,T:25,F:1.5,load:1,strong:0,pH:7,grad:false,GB0:10,GB1:85,GT:5,dOn:false,chan:false };
+var DEFAULTS={ B:27,T:25,F:1.5,load:1,strong:0,pH:7,grad:false,GB0:10,GB1:85,GT:5,dOn:false,chan:false,col:'C18' };
 function mergeSettings(base,over){ var o={},k; for(k in base) o[k]=base[k]; for(k in over) o[k]=over[k]; return o; }
 function applySettings(s){
   rngB.value=s.B; rngT.value=s.T; rngF.value=s.F; rngLoad.value=s.load;
@@ -1526,6 +1795,11 @@ function applySettings(s){
   var gb=document.querySelectorAll('#segGrad button'), i;
   for(i=0;i<gb.length;i++) gb[i].classList.toggle('on',(gb[i].dataset.g==='grad')===gradMode);
   document.getElementById('gradCtl').style.display=gradMode?'':'none';
+  if(s.col&&COLMULT[s.col]&&colType!==s.col){
+    colType=s.col;
+    var cb=document.querySelectorAll('#segCol button');
+    for(i=0;i<cb.length;i++) cb[i].classList.toggle('on',cb[i].dataset.c===colType);
+  }
   if(chanOn!==!!s.chan){
     chanOn=!!s.chan;
     var tc=document.getElementById('tglChan');
@@ -1572,10 +1846,11 @@ function diffParts(base,cur){
   if(base.T!==cur.T) d.push('温度 '+base.T+'→'+cur.T+' ℃');
   if(base.F!==cur.F) d.push('流量 '+base.F.toFixed(1)+'→'+cur.F.toFixed(1)+' mL/min');
   if(base.load!==cur.load) d.push('注入量 '+base.load.toFixed(1)+'→'+cur.load.toFixed(1)+' ×');
-  if(base.strong!==cur.strong) d.push('強い吸着点 '+base.strong.toFixed(1)+'→'+cur.strong.toFixed(1)+' %');
+  if(base.strong!==cur.strong) d.push('強い吸着の確率 '+base.strong.toFixed(1)+'→'+cur.strong.toFixed(1)+' %');
   if((base.dOn||cur.dOn)&&base.pH!==cur.pH) d.push('pH '+base.pH.toFixed(1)+'→'+cur.pH.toFixed(1));
   if(base.dOn!==cur.dOn) d.push('化合物D '+(cur.dOn?'を追加':'を外した'));
   if(base.chan!==cur.chan) d.push('チャネリング '+(base.chan?'ON':'OFF')+'→'+(cur.chan?'ON':'OFF'));
+  if(base.col!==cur.col) d.push('カラム '+(base.col||'C18')+'→'+(cur.col||'C18'));
   return d;
 }
 function updateDiff(){
@@ -1621,7 +1896,9 @@ function onRunFinished(){
     rl.style.display='';
   } else rl.style.display='none';
   lastSnap=snap;
+  if(!instant||expLog) addNotebookEntry(snap);
   refreshPinUi(); updateDiff();
+  if(!instant) unlockNextTool();
 }
 function refreshPinUi(){
   var btn=document.getElementById('btnPin'), st=document.getElementById('pinState');
@@ -1641,6 +1918,48 @@ document.getElementById('btnPin').addEventListener('click',function(){
   refreshPinUi(); updateDiff(); drawAll();
 });
 
+/* ---------- staged tool unlocking (not a gate: hidden until earned) ---------- */
+var TOOL_ORDER=['flow','temp','dph','col','phenom'];
+var TOOL_NAME={ flow:'流量', temp:'温度', dph:'化合物D と pH', col:'カラムの種類', phenom:'現象の道具（強い吸着・注入量・チャネリング・グラジエント）' };
+var TOOL_GRP={ flow:'grpFlow', temp:'grpTemp', dph:'grpDPH', col:'grpCol', phenom:'grpPhenom' };
+var unlockedTools={};
+function refreshUnlockNote(){
+  var left=TOOL_ORDER.filter(function(k){ return !unlockedTools[k]; }).length;
+  var note=document.getElementById('unlockNote');
+  if(left>0) note.innerHTML='完走するたびに新しい道具が増えます（あと <b>'+left+'</b> 種）';
+  else note.textContent='道具は全部そろいました。条件を組み合わせて、現象を全部試してみてください。';
+}
+var newToolTimer=null;
+function hideNewToolLater(line){ if(newToolTimer) clearTimeout(newToolTimer); newToolTimer=setTimeout(function(){ line.style.display='none'; }, 7000); }
+function unlockTool(key,announce){
+  if(unlockedTools[key]) return false;
+  unlockedTools[key]=true;
+  var g=document.getElementById(TOOL_GRP[key]);
+  if(g){ g.style.display=''; g.classList.add('just-unlocked'); }
+  refreshUnlockNote();
+  if(announce){
+    var line=document.getElementById('newToolLine');
+    line.textContent='新しい道具: '+TOOL_NAME[key]+' が使えるようになりました（右の「試す」場所）';
+    line.style.display=''; hideNewToolLater(line);
+  }
+  return true;
+}
+function unlockNextTool(){
+  for(var i=0;i<TOOL_ORDER.length;i++){
+    if(!unlockedTools[TOOL_ORDER[i]]){ unlockTool(TOOL_ORDER[i],true); return; }
+  }
+}
+function unlockForPreset(keys){
+  var got=[];
+  for(var i=0;i<keys.length;i++) if(unlockTool(keys[i],false)) got.push(TOOL_NAME[keys[i]]);
+  if(got.length){
+    var line=document.getElementById('newToolLine');
+    line.textContent='新しい道具: '+got.join('、')+' が使えるようになりました（プリセットに必要なので先に開きました）';
+    line.style.display=''; hideNewToolLater(line);
+    refreshUnlockNote();
+  }
+}
+
 /* ---------- presets & condition reset ---------- */
 function idleUi(){
   resetSim(); running=false; paused=false; flowStopped=false;
@@ -1657,19 +1976,21 @@ function instantRun(settings){
   instant=false;
 }
 var PRESETS={
-  retention:{ base:{}, comp:{ B:60 },
+  retention:{ need:[], base:{}, comp:{ B:60 },
     point:'見るポイント： 基準ラン（%B 27）を灰色のゴーストに用意し、比較条件 %B 60 をセットしました。注入すると、全成分のkがそろって下がり、ピークが前へ寄るのが重ねて見えます。' },
-  separation:{ base:{}, comp:{ B:20, T:20 },
+  separation:{ need:['temp'], base:{}, comp:{ B:20, T:20 },
     point:'見るポイント： 標準条件の基準ゴーストを用意し、%B 20・温度 20℃ をセットしました。保持がさらに伸びて間隔が広がり、Rsがどう変わるかを見てください（代わりに分析時間は長くなります）。' },
-  tailing:{ base:{}, comp:{ strong:3 },
-    point:'見るポイント： きれいな基準のゴーストを用意し、強い吸着点 3% をセットしました。捕まった分子だけ遅れて出るため、B・Cの後ろの裾の伸びとTfの変化を見てください。' },
-  ph:{ base:{ dOn:true, pH:9.5 }, comp:{ dOn:true, pH:3 },
+  tailing:{ need:['phenom'], base:{}, comp:{ strong:3 },
+    point:'見るポイント： きれいな基準のゴーストを用意し、強い吸着が起こる確率 3% をセットしました。捕まった分子だけ遅れて出るため、B・Cの後ろの裾の伸びとTfの変化を見てください。' },
+  ph:{ need:['dph'], base:{ dOn:true, pH:9.5 }, comp:{ dOn:true, pH:3 },
     point:'見るポイント： pH 9.5（化合物Dが保持される）の基準ゴーストを用意し、pH 3.0 をセットしました。Dがイオン形になって保持が消え、t0付近へ移動するのを見てください。' },
-  gradient:{ base:{}, comp:{ grad:true },
+  gradient:{ need:['phenom'], base:{}, comp:{ grad:true },
     point:'見るポイント： アイソクラティックの基準ゴーストを用意し、グラジエント（10→85%／5分）をセットしました。遅いCが強い溶媒に追いつかれて締まる（幅が狭く・Nが大きくなる）様子を見てください。' }
 };
 function runPreset(key){
+  if(typeof expBusy!=='undefined'&&expBusy) return;
   var p=PRESETS[key]; if(!p) return;
+  unlockForPreset(p.need);
   var pp=document.getElementById('presetPoint');
   pp.textContent='基準ランを実行中…（終わると比較条件がセットされます）'; pp.style.display='';
   setTimeout(function(){
@@ -1686,11 +2007,318 @@ for(var pi=0;pi<presetBtns.length;pi++){
   presetBtns[pi].addEventListener('click',function(){ runPreset(this.getAttribute('data-preset')); });
 }
 document.getElementById('btnCondReset').addEventListener('click',function(){
+  if(expBusy) return;
   idleUi();
   applySettings(mergeSettings(DEFAULTS,{}));
   document.getElementById('presetPoint').style.display='none';
   refreshPinUi(); updateDiff(); drawAll(); updateUi(true);
 });
+
+/* ================================================================
+   3点セット: 実験ノート（自動ログ）／実験プリセット（固定+1変数）／
+   比較確認画面（3件以上の重ね比べ + 自分のランで育つ van Deemter）。
+   ここは記録と表示だけを担当し、シミュレーションには触らない:
+   Math.random を消費せず、step / inject / rates を変更しない。
+   ================================================================ */
+var CMP_VARS=['--cmp1','--cmp2','--cmp3','--cmp4','--cmp5'];
+var notebook=[], nbSeq=0, cmpOrder=[], expLog=false, cmpOpen=false;
+function cmpColor(i){ return cssVar(CMP_VARS[i%CMP_VARS.length]); }
+function colName(c){ return c==='PHENYL'?'フェニル':(c||'C18'); }
+function condLine(s){
+  var p=[];
+  if(s.grad) p.push('グラジエント '+s.GB0+'→'+s.GB1+'%／'+s.GT.toFixed(1)+' min');
+  else p.push('%B '+s.B);
+  p.push('流量 '+s.F.toFixed(1));
+  p.push(s.T+'℃');
+  p.push(colName(s.col));
+  if(s.dOn) p.push('D入り pH '+s.pH.toFixed(1));
+  if(s.strong>0) p.push('強い吸着 '+s.strong.toFixed(1)+'%');
+  if(s.load!==1) p.push('注入 '+s.load.toFixed(1)+'×');
+  if(s.chan) p.push('抜け道');
+  return p.join(' ・ ');
+}
+/* 段高さ H: 公開版と同じ定義（カラム長150mm ÷ N、A・B・Cの実測Nの平均） */
+function entryH(st){
+  var Ns=[], ids=['A','B','C'], i, n;
+  for(i=0;i<ids.length;i++){ n=st[ids[i]]?st[ids[i]].N:null; if(n!==null&&n!==undefined&&n>0) Ns.push(n); }
+  if(Ns.length<2) return null;
+  var m=0; for(i=0;i<Ns.length;i++) m+=Ns[i]; m/=Ns.length;
+  return 150000/m;
+}
+function firstResultLine(snap){
+  var parts=[];
+  ['AB','BC'].forEach(function(key){
+    if(snap.rs[key]!==undefined) parts.push(key[0]+'–'+key[1]+' Rs '+snap.rs[key].toFixed(2));
+  });
+  if(!parts.length) return '最初の記録です';
+  var allOk=['AB','BC'].every(function(key){ return snap.rs[key]===undefined||snap.rs[key]>=1.5; });
+  return parts.join(' ／ ')+(allOk?'（ベースライン分離）':'');
+}
+function addNotebookEntry(snap){
+  var prev=notebook.length?notebook[notebook.length-1]:null;
+  var e={ no:++nbSeq, settings:snap.settings, stats:snap.stats, rs:snap.rs, bins:snap.bins,
+          H:entryH(snap.stats),
+          line: prev? resultText(snap, prev, false) : firstResultLine(snap) };
+  notebook.push(e);
+  while(notebook.length>20){
+    var old=notebook.shift(), oi=cmpOrder.indexOf(old.no);
+    if(oi>=0) cmpOrder.splice(oi,1);
+  }
+  renderNotebook();
+  return e;
+}
+function entryByNo(no){ for(var i=0;i<notebook.length;i++) if(notebook[i].no===no) return notebook[i]; return null; }
+function renderNotebook(){
+  var list=document.getElementById('noteList'); if(!list) return;
+  var nbc=document.getElementById('nbCount'); if(nbc) nbc.textContent=notebook.length? notebook.length+'件':'';
+  document.getElementById('noteEmpty').style.display=notebook.length?'none':'';
+  var html='';
+  for(var i=notebook.length-1;i>=0;i--){
+    var e=notebook[i], oi=cmpOrder.indexOf(e.no), sel=oi>=0;
+    html+='<div class="nb-entry'+(sel?' sel':'')+'">'
+      +'<div class="nb-head"><span class="nb-no">#'+e.no+'</span>'
+      +(sel?'<span class="nb-dot" style="background:var('+CMP_VARS[oi]+')"></span>':'')
+      +'<label class="nb-check"><input type="checkbox" data-nb="'+e.no+'"'+(sel?' checked':'')+'> 比べる</label></div>'
+      +'<div class="nb-cond">'+condLine(e.settings)+'</div>'
+      +'<div class="nb-res" title="'+e.line+'">'+e.line+'</div></div>';
+  }
+  list.innerHTML=html;
+  var btn=document.getElementById('btnCompare');
+  btn.disabled=cmpOrder.length<2;
+  btn.textContent=cmpOrder.length?('選んだランを比べる（'+cmpOrder.length+'件）'):'選んだランを比べる';
+  document.getElementById('btnNbClear').style.display=notebook.length?'':'none';
+  document.getElementById('cmpSelInfo').textContent=
+    cmpOrder.length>=2?'上のボタンで重ねて見られます':(notebook.length?'比べたいランにチェック（2件以上・最大5件）':'');
+}
+document.getElementById('noteList').addEventListener('change',function(ev){
+  var t=ev.target; if(!t||!t.getAttribute) return;
+  var no=+t.getAttribute('data-nb'); if(!no) return;
+  var oi=cmpOrder.indexOf(no);
+  if(t.checked){ if(oi<0){ if(cmpOrder.length>=5){ t.checked=false; document.getElementById('cmpSelInfo').textContent='比べられるのは最大5件までです'; return; } cmpOrder.push(no); } }
+  else if(oi>=0) cmpOrder.splice(oi,1);
+  renderNotebook();
+});
+document.getElementById('btnNbClear').addEventListener('click',function(){
+  notebook=[]; cmpOrder=[]; nbSeq=0;
+  if(cmpOpen) closeCompare();
+  renderNotebook();
+});
+
+/* ---------- comparison screen ---------- */
+function selEntries(){ return cmpOrder.map(entryByNo).filter(Boolean); }
+function openCompare(){
+  if(cmpOrder.length<2) return;
+  cmpOpen=true;
+  document.getElementById('cmpOverlay').style.display='';
+  renderCompare();
+}
+function closeCompare(){
+  cmpOpen=false;
+  document.getElementById('cmpOverlay').style.display='none';
+}
+document.getElementById('btnCompare').addEventListener('click',openCompare);
+document.getElementById('btnCmpClose').addEventListener('click',closeCompare);
+document.getElementById('cmpOverlay').addEventListener('click',function(ev){ if(ev.target===this) closeCompare(); });
+document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&cmpOpen) closeCompare(); });
+window.addEventListener('resize',function(){ if(cmpOpen) renderCompare(); });
+if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if(cmpOpen) renderCompare(); }); }
+function renderCompare(){
+  var es=selEntries(); if(es.length<2){ closeCompare(); return; }
+  var chips='';
+  es.forEach(function(e,i){
+    chips+='<span class="cmp-chip"><span class="nb-dot" style="background:var('+CMP_VARS[i]+')"></span>#'+e.no+' '+condLine(e.settings)+'</span>';
+  });
+  document.getElementById('cmpChips').innerHTML=chips;
+  buildCmpTables(es);
+  drawCmpChart(es);
+  drawVD();
+}
+function buildCmpTables(es){
+  var rows=[
+    { label:'溶出モード', val:function(s){ return s.grad?('グラジエント '+s.GB0+'→'+s.GB1+'%／'+s.GT.toFixed(1)+' min'):('アイソクラティック %B '+s.B); }, eq:function(s){ return s.grad?('G'+s.GB0+'/'+s.GB1+'/'+s.GT):('I'+s.B); } },
+    { label:'流量', val:function(s){ return s.F.toFixed(1)+' mL/min'; }, eq:function(s){ return s.F; } },
+    { label:'温度', val:function(s){ return s.T+' ℃'; }, eq:function(s){ return s.T; } },
+    { label:'カラム', val:function(s){ return colName(s.col); }, eq:function(s){ return s.col||'C18'; } },
+    { label:'化合物D', val:function(s){ return s.dOn?'入れる':'入れない'; }, eq:function(s){ return !!s.dOn; } },
+    { label:'pH', val:function(s){ return s.dOn?s.pH.toFixed(1):'—'; }, eq:function(s){ return s.dOn?s.pH:'off'; }, when:function(es2){ return es2.some(function(e){ return e.settings.dOn; }); } },
+    { label:'強い吸着の確率', val:function(s){ return s.strong.toFixed(1)+' %'; }, eq:function(s){ return s.strong; } },
+    { label:'注入量', val:function(s){ return s.load.toFixed(1)+' ×'; }, eq:function(s){ return s.load; } },
+    { label:'チャネリング', val:function(s){ return s.chan?'あり':'なし'; }, eq:function(s){ return !!s.chan; } }
+  ];
+  var head='<thead><tr><th></th>'+es.map(function(e,i){ return '<th style="border-top:3px solid var('+CMP_VARS[i]+')">#'+e.no+'</th>'; }).join('')+'</tr></thead>';
+  var html='<table class="ctable">'+head;
+  rows.forEach(function(r){
+    if(r.when&&!r.when(es)) return;
+    var vals=es.map(function(e){ return r.eq(e.settings); });
+    html+='<tr><th>'+r.label+'</th>'+es.map(function(e,i){ return '<td'+(vals[i]===vals[0]?'':' class="diff"')+'>'+r.val(e.settings)+'</td>'; }).join('')+'</tr>';
+  });
+  html+='</table>';
+  document.getElementById('cmpCondTable').innerHTML=html;
+  var ids=['A','B','C'];
+  if(es.some(function(e){ return e.stats.D; })) ids.push('D');
+  var mrows=[];
+  ids.forEach(function(id){
+    var nm=spById(id).name;
+    function g(field,fmtFn){ return function(e){ var s=e.stats[id]; return (s&&s[field]!==null&&s[field]!==undefined)?fmtFn(s[field]):'—'; }; }
+    mrows.push({ label:nm+' tR', get:g('tR',function(v){ return v.toFixed(2); }) });
+    mrows.push({ label:nm+' k', get:g('k',function(v){ return v.toFixed(2); }) });
+    mrows.push({ label:nm+' N', get:g('N',function(v){ return Math.round(v).toLocaleString(); }) });
+    mrows.push({ label:nm+' Tf', get:g('Tf',function(v){ return v.toFixed(2); }) });
+  });
+  mrows.push({ label:'Rs A–B', get:function(e){ return e.rs.AB!==undefined?e.rs.AB.toFixed(2):'—'; } });
+  mrows.push({ label:'Rs B–C', get:function(e){ return e.rs.BC!==undefined?e.rs.BC.toFixed(2):'—'; } });
+  mrows.push({ label:'段高さ H（µm）', get:function(e){ return e.H!==null?Math.round(e.H).toLocaleString():'—'; } });
+  var mh='<table class="ctable">'+head;
+  mrows.forEach(function(r){ mh+='<tr><th>'+r.label+'</th>'+es.map(function(e){ return '<td>'+r.get(e)+'</td>'; }).join('')+'</tr>'; });
+  mh+='</table>';
+  document.getElementById('cmpMetrics').innerHTML=mh;
+}
+function totalBins(e){
+  var out=[], ids=['M','A','B','C','D'], i, j, b;
+  for(i=0;i<ids.length;i++){
+    b=e.bins[ids[i]]; if(!b) continue;
+    for(j=0;j<b.length;j++) out[j]=(out[j]||0)+b[j];
+  }
+  return out;
+}
+function drawCmpChart(es){
+  var cv=document.getElementById('cvCmp'); if(!cv) return;
+  var f=fitFlex(cv,252), ctx=f.ctx, W=f.w, H=f.h;
+  ctx.clearRect(0,0,W,H);
+  var line=cssVar('--line'), muted=cssVar('--muted'), grid=cssVar('--grid');
+  var padL=44, padR=14, padT=12, padB=28, cw=W-padL-padR, ch=H-padT-padB;
+  var series=es.map(function(e){ return smooth(totalBins(e)); });
+  var xMax=2.5, yMax=4, i, j;
+  series.forEach(function(sm){ xMax=Math.max(xMax,sm.length*binW*1.05); for(j=0;j<sm.length;j++) yMax=Math.max(yMax,sm[j]); });
+  xMax=Math.ceil(xMax*2)/2; yMax*=1.15;
+  function X(t){ return padL+cw*t/xMax; } function Y(v){ return padT+ch-(v/yMax)*ch; }
+  ctx.strokeStyle=grid; ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.lineWidth=1;
+  var stepT=xMax>8?2:1;
+  for(var t=0;t<=xMax+0.001;t+=stepT){
+    ctx.beginPath(); ctx.moveTo(X(t),padT); ctx.lineTo(X(t),padT+ch); ctx.stroke();
+    ctx.textAlign='center'; ctx.fillText(t.toFixed(0),X(t),padT+ch+16);
+  }
+  ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
+  ctx.textAlign='center'; ctx.fillText('時間（min）',padL+cw/2,H-2);
+  ctx.save(); ctx.translate(12,padT+ch/2); ctx.rotate(-Math.PI/2); ctx.fillText('出口の分子数（全成分の合計）',0,0); ctx.restore();
+  series.forEach(function(sm,i){
+    ctx.beginPath();
+    for(j=0;j<sm.length;j++){ var px=X((j+0.5)*binW), py=Y(sm[j]); if(j===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+    ctx.strokeStyle=cmpColor(i); ctx.lineWidth=2; ctx.stroke();
+  });
+}
+/* van Deemter: points are the learner's own finished runs only.
+   Runs that differ only in flow share one line; any other condition
+   difference starts a separate series (never silently merged). */
+function vdSignature(s){
+  return [s.B,s.T,s.pH,s.load,s.strong,s.grad?('G'+s.GB0+'/'+s.GB1+'/'+s.GT):'iso',s.dOn?1:0,s.chan?1:0,s.col||'C18'].join('|');
+}
+function drawVD(){
+  var cv=document.getElementById('cvVD'); if(!cv) return;
+  var f=fitFlex(cv,216), ctx=f.ctx, W=f.w, H=f.h;
+  ctx.clearRect(0,0,W,H);
+  var line=cssVar('--line'), muted=cssVar('--muted'), grid=cssVar('--grid'), accent=cssVar('--accent'), ink=cssVar('--ink');
+  var padL=48, padR=14, padT=12, padB=30, cw=W-padL-padR, ch=H-padT-padB;
+  var pts=notebook.filter(function(e){ return e.H!==null; });
+  var xMin=0.3, xMax=2.1, yMax=300, i;
+  pts.forEach(function(e){ yMax=Math.max(yMax,e.H*1.2); });
+  yMax=Math.ceil(yMax/100)*100;
+  function X(v){ return padL+cw*(v-xMin)/(xMax-xMin); } function Y(v){ return padT+ch-(v/yMax)*ch; }
+  ctx.strokeStyle=grid; ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.lineWidth=1;
+  [0.5,1.0,1.5,2.0].forEach(function(v){
+    ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),padT+ch); ctx.stroke();
+    ctx.textAlign='center'; ctx.fillText(v.toFixed(1),X(v),padT+ch+16);
+  });
+  for(var gv=0; gv<=yMax+1; gv+=yMax/2){
+    ctx.beginPath(); ctx.moveTo(padL,Y(gv)); ctx.lineTo(padL+cw,Y(gv)); ctx.stroke();
+    ctx.textAlign='right'; ctx.fillText(Math.round(gv)+'',padL-5,Y(gv)+4);
+  }
+  ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
+  ctx.fillStyle=muted; ctx.textAlign='center'; ctx.fillText('流量（mL/min）',padL+cw/2,H-2);
+  ctx.save(); ctx.translate(13,padT+ch/2); ctx.rotate(-Math.PI/2); ctx.fillText('段高さ H（µm）',0,0); ctx.restore();
+  if(!pts.length){
+    ctx.fillStyle=muted; ctx.font='13px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('完走すると、ここに自分のランが1点ずつ貯まります',padL+cw/2,padT+ch/2);
+    return;
+  }
+  var groups={}, order=[];
+  pts.forEach(function(e){
+    var k=vdSignature(e.settings);
+    if(!groups[k]){ groups[k]=[]; order.push(k); }
+    groups[k].push(e);
+  });
+  var selNos={}; cmpOrder.forEach(function(no){ selNos[no]=true; });
+  order.forEach(function(k){
+    var g=groups[k].slice().sort(function(a,b){ return a.settings.F-b.settings.F; });
+    var hasSel=g.some(function(e){ return selNos[e.no]; });
+    if(g.length>=2){
+      ctx.beginPath();
+      g.forEach(function(e,i2){ var px=X(e.settings.F), py=Y(e.H); if(i2===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
+      ctx.strokeStyle=hasSel?accent:muted; ctx.globalAlpha=hasSel?0.85:0.4; ctx.lineWidth=1.6; ctx.stroke(); ctx.globalAlpha=1;
+    }
+    g.forEach(function(e){
+      var px=X(e.settings.F), py=Y(e.H), oi=cmpOrder.indexOf(e.no);
+      ctx.beginPath(); ctx.arc(px,py,oi>=0?5.5:4,0,6.29);
+      ctx.fillStyle=oi>=0?cmpColor(oi):(hasSel?accent:muted);
+      ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=1; ctx.stroke();
+      ctx.fillStyle=muted; ctx.font='10px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('#'+e.no,px,py-9);
+    });
+  });
+}
+
+/* ---------- experiment presets: fix everything, move one variable ---------- */
+var EXP_PRESETS={
+  vd:  { variable:'F', values:[0.5,1.0,1.5,2.0], need:['flow'], baseMod:{},
+         done:'van Deemter実験が終わりました。流量だけが違う4件が実験ノートに残りました。下の「選んだランを比べる（4件）」を開くと、いちばん下のプロットで自分の点が谷を作るか見られます。' },
+  temp:{ variable:'T', values:[25,40,55], need:['temp'], baseMod:{},
+         done:'温度実験が終わりました。温度だけが違う3件が実験ノートに残りました。「選んだランを比べる」で開くと、条件の表で色がつくのは温度の行だけのはずです。' },
+  bpc: { variable:'B', values:[20,27,40], need:[], baseMod:{ grad:false },
+         done:'%B実験が終わりました。%Bだけが違う3件が実験ノートに残りました。「選んだランを比べる」で、ピーク全体が前へ寄る様子を重ねて見てください。' }
+};
+var expBusy=false;
+function runExpPreset(key){
+  if(expBusy) return;
+  var p=EXP_PRESETS[key]; if(!p) return;
+  unlockForPreset(p.need);
+  expBusy=true;
+  var btns=document.querySelectorAll('[data-exp]'), bi;
+  for(bi=0;bi<btns.length;bi++) btns[bi].disabled=true;
+  var pbtns=document.querySelectorAll('[data-preset]');
+  for(bi=0;bi<pbtns.length;bi++) pbtns[bi].disabled=true;
+  document.getElementById('btnRun').disabled=true;
+  document.getElementById('btnReset').disabled=true;
+  document.getElementById('btnCondReset').disabled=true;
+  var base=mergeSettings(readSettings(), p.baseMod||{});
+  var ep=document.getElementById('expPoint'); ep.style.display='';
+  var startNo=nbSeq, i=0;
+  function finish(){
+    idleUi(); applySettings(base);
+    cmpOrder=notebook.filter(function(e){ return e.no>startNo; }).map(function(e){ return e.no; }).slice(0,5);
+    renderNotebook();
+    ep.textContent=p.done;
+    expBusy=false;
+    for(var bj=0;bj<btns.length;bj++) btns[bj].disabled=false;
+    for(var bk=0;bk<pbtns.length;bk++) pbtns[bk].disabled=false;
+    document.getElementById('btnRun').disabled=false;
+    document.getElementById('btnReset').disabled=false;
+    document.getElementById('btnCondReset').disabled=false;
+  }
+  function next(){
+    if(i>=p.values.length){ finish(); return; }
+    ep.textContent='実験中… '+(i+1)+' / '+p.values.length+' 件目を注入しています';
+    var over={}; over[p.variable]=p.values[i];
+    expLog=true; instantRun(mergeSettings(base,over)); expLog=false;
+    i++;
+    setTimeout(next,40);
+  }
+  setTimeout(next,40);
+}
+var expBtns=document.querySelectorAll('[data-exp]');
+for(var ei=0;ei<expBtns.length;ei++){
+  expBtns[ei].addEventListener('click',function(){ runExpPreset(this.getAttribute('data-exp')); });
+}
+renderNotebook();
 
 /* ---------- legend & metrics DOM ---------- */
 var legendEl=document.getElementById('legend');
@@ -1698,27 +2326,32 @@ function dotVar(id){ return id==='M'?'m':id.toLowerCase(); }
 function buildLegend(){
   legendEl.innerHTML=SPECIES.filter(function(sp){ return sp.id!=='D'||dOn; }).map(function(sp){
     return '<span><span class="dot" style="background:var(--'+dotVar(sp.id)+')"></span><b>'+sp.name+'</b> <span style="color:var(--muted)">'+sp.tag+'</span></span>';
-  }).join('');
+  }).join('')+
+  '<span><span class="dot" style="background:var(--bead);border:1px solid var(--bead-edge)"></span>ビーズ表面＝通常の吸着点（C18の鎖）</span>'+
+  '<span><span class="dot" style="background:var(--strong)"></span><b>強い吸着中</b>の分子がいるビーズ（長く止まる）</span>'+
+  '<span><span class="dot" style="background:transparent;border:2px solid var(--strong)"></span>強い吸着で止まっている分子（輪つき）／光る輪＝吸着・脱着の瞬間</span>';
 }
 var metricsEl=document.getElementById('metrics');
 function buildMetrics(){
-  metricsEl.innerHTML=activeAnalytes().map(function(id){
+  var head='<table class="mtable"><tr><th>化合物</th><th>溶出数</th>'+
+    '<th><span class="tap" data-k="tR">tR</span></th><th><span class="tap" data-k="k">k</span></th>'+
+    '<th><span class="tap" data-k="N">N</span></th><th><span class="tap" data-k="apex">頂点</span></th>'+
+    '<th><span class="tap" data-k="tf">Tf</span></th><th>吸着回数</th></tr>';
+  var rows=activeAnalytes().map(function(id){
     var sp=spById(id);
-    return '<div class="mcard"><h3><span class="dot" style="background:var(--'+id.toLowerCase()+')"></span>'+sp.name+' <span class="tag">'+sp.tag+'</span></h3>'+
-    '<table><tr><td>溶出数</td><td id="mx-'+id+'-n">0 / '+sp.n+'</td></tr>'+
-    '<tr><td class="tap" data-k="tR">保持時間 tR（平均）</td><td id="mx-'+id+'-tR">—</td></tr>'+
-    '<tr><td class="tap" data-k="k">保持係数 k（実測）</td><td id="mx-'+id+'-k">—</td></tr>'+
-    '<tr><td class="tap" data-k="N">段数 N（実測）</td><td id="mx-'+id+'-N">—</td></tr>'+
-    '<tr><td class="tap" data-k="apex">ピーク頂点（最頻値）</td><td id="mx-'+id+'-apex">—</td></tr>'+
-    '<tr><td class="tap" data-k="tf">テーリング係数 Tf</td><td id="mx-'+id+'-tf">—</td></tr>'+
-    '<tr><td>平均吸着回数</td><td id="mx-'+id+'-ads">—</td></tr></table></div>';
+    return '<tr><td><span class="dot" style="background:var(--'+id.toLowerCase()+')"></span>'+id+'</td>'+
+    '<td id="mx-'+id+'-n">0 / '+sp.n+'</td>'+
+    '<td id="mx-'+id+'-tR">—</td><td id="mx-'+id+'-k">—</td><td id="mx-'+id+'-N">—</td>'+
+    '<td id="mx-'+id+'-apex">—</td><td id="mx-'+id+'-tf">—</td><td id="mx-'+id+'-ads">—</td></tr>';
   }).join('');
+  metricsEl.innerHTML=head+rows+'</table>'+
+    '<div class="small" style="margin-top:2px">正式名と性質は凡例に。「吸着回数」は溶出済み分子の平均です。</div>';
 }
 var pairsEl=document.getElementById('pairs');
 pairsEl.innerHTML=[['A','B'],['B','C']].map(function(pr){
-  return '<div class="pcard"><div class="cap">'+pr[0]+' → '+pr[1]+' の分離</div>'+
-  '<div><span class="tap" data-k="alpha">α</span> <span class="big" id="pr-'+pr[0]+pr[1]+'-a">—</span> &nbsp; <span class="tap" data-k="rs">Rs</span> <span class="big" id="pr-'+pr[0]+pr[1]+'-r">—</span></div>'+
-  '<div class="verdict" id="pr-'+pr[0]+pr[1]+'-v"></div></div>';
+  return '<div class="pcard"><span class="cap">'+pr[0]+' → '+pr[1]+' の分離</span>'+
+  '<span class="tap" data-k="alpha">α</span> <span class="big" id="pr-'+pr[0]+pr[1]+'-a">—</span> &nbsp; <span class="tap" data-k="rs">Rs</span> <span class="big" id="pr-'+pr[0]+pr[1]+'-r">—</span>'+
+  '<span class="verdict" id="pr-'+pr[0]+pr[1]+'-v"></span></div>';
 }).join('');
 buildLegend(); buildMetrics();
 
@@ -1728,7 +2361,7 @@ var EXPLAIN={
   tR:'<b>分子の言葉で言うと</b>: tRは「1個の分子がカラムの中で過ごした合計時間」＝流れていた時間＋止まっていた時間。その平均がピークの位置になります。',
   N:'<b>分子の言葉で言うと</b>: Nに「段」の実物はありません。吸着と脱着を何百回も繰り返すうちに到着時刻が平均化される——その統計の効き具合を、蒸留の段という物差しで言い換えたものです。平均吸着回数が多い成分ほど、幅は相対的に細く（Nは大きく）なります。',
   apex:'<b>分子の言葉で言うと</b>: 頂点は「一番多くの分子が到着した時刻」。過負荷で入口の吸着点が飽和すると、くっつけなかった分子が先行するぶん、平均（tR）より前に倒れてきます。',
-  tf:'<b>分子の言葉で言うと</b>: Tfは「ピークの後ろ半分の幅 ÷ 前半分の幅」（高さ5%のところで測定）。1.0が左右対称です。強い吸着点に捕まった分子だけ遅れて出るので後ろが伸びて1より大きくなり（テーリング）、過負荷では前が伸びて1より小さくなります（フロンティング）。',
+  tf:'<b>分子の言葉で言うと</b>: Tfは「ピークの後ろ半分の幅 ÷ 前半分の幅」（高さ5%のところで測定）。1.0が左右対称です。強い吸着に捕まった分子だけ遅れて出るので後ろが伸びて1より大きくなり（テーリング）、過負荷では前が伸びて1より小さくなります（フロンティング）。',
   alpha:'<b>分子の言葉で言うと</b>: αは「くっつきやすさの比」。隣同士の化合物のkの比で、%Bや温度ではほぼ動かない、化合物の性質そのものの差です。',
   rs:'<b>分子の言葉で言うと</b>: Rsは「ピーク同士の間隔 ÷ ピークの太さ」。間隔はαとk、太さはN（吸着・脱着の統計）で決まります。1.5以上で谷が底まで切れるベースライン分離です。'
 };
@@ -1769,7 +2402,7 @@ function updateUi(force){
   document.getElementById('stFlow').style.display=flowStopped?'':'none';
   /* tracked */
   if(tracked){
-    document.getElementById('trState').textContent=tracked.exitTime!==null?('溶出済み（'+tracked.exitTime.toFixed(2)+' min）'):(tracked.state==='ads'?(tracked.strong?'強い吸着点に捕まっている':'吸着中（止まっている）'):(flowStopped?'拡散中（流れ停止）':'移動中（流れている）'));
+    document.getElementById('trState').textContent=tracked.exitTime!==null?('溶出済み（'+tracked.exitTime.toFixed(2)+' min）'):(tracked.state==='ads'?(tracked.strong?'強い吸着で長く捕まっている':'吸着中（止まっている）'):(flowStopped?'拡散中（流れ停止）':'移動中（流れている）'));
     document.getElementById('trCount').textContent=tracked.adsCount;
     document.getElementById('trAdsT').textContent=tracked.adsTime.toFixed(2);
     document.getElementById('trProg').textContent=Math.max(0,Math.min(100,Math.round(tracked.x)));
@@ -1780,14 +2413,14 @@ function updateUi(force){
     var id=ids[i], st=analyteStats(id); stats[id]=st;
     var elN=document.getElementById('mx-'+id+'-n'); if(!elN) continue;
     elN.textContent=exits[id].length+' / '+spById(id).n;
-    document.getElementById('mx-'+id+'-tR').textContent=(st&&st.tR!==undefined)?fmt(st.tR,2)+' min':'—';
+    document.getElementById('mx-'+id+'-tR').textContent=(st&&st.tR!==undefined)?fmt(st.tR,2):'—';
     document.getElementById('mx-'+id+'-k').textContent=(st&&st.k!==undefined)?fmt(st.k,2):'—';
     document.getElementById('mx-'+id+'-N').textContent=(st&&st.N!==undefined)?Math.round(st.N).toLocaleString():'—';
     var sh=peakShape(id);
-    document.getElementById('mx-'+id+'-apex').textContent=sh?fmt(sh.apex,2)+' min':'—';
+    document.getElementById('mx-'+id+'-apex').textContent=sh?fmt(sh.apex,2):'—';
     document.getElementById('mx-'+id+'-tf').textContent=(sh&&sh.Tf!==null)?fmt(sh.Tf,2):'—';
     var aa=avgAds(id);
-    document.getElementById('mx-'+id+'-ads').textContent=(aa!==null&&exits[id].length>=10)?fmt(aa,0)+' 回':'—';
+    document.getElementById('mx-'+id+'-ads').textContent=(aa!==null&&exits[id].length>=10)?fmt(aa,0):'—';
   }
   /* pairs */
   [['A','B'],['B','C']].forEach(function(pr){
@@ -1815,15 +2448,9 @@ function updateUi(force){
     ll.textContent='まだ注入していません。注入すると、出口の集計からピークが育ちます。';
   }
 }
-/* ---------- drawing ---------- */
-var cvCol=document.getElementById('cvCol'), cvCh=document.getElementById('cvChrom'), cvVD=document.getElementById('cvVD');
-function fitCanvas(cv,hCss){
-  var w=cv.clientWidth, dpr=window.devicePixelRatio||1;
-  cv.style.height=hCss+'px';
-  cv.width=Math.round(w*dpr); cv.height=Math.round(hCss*dpr);
-  var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
-  return { ctx:ctx, w:w, h:hCss };
-}
+
+/* ---------- chromatogram (2D canvas, ported) ---------- */
+var cvCh=document.getElementById('cvChrom');
 function fitFlex(cv,fallback){
   var w=cv.clientWidth, h=cv.clientHeight||fallback, dpr=window.devicePixelRatio||1;
   var W=Math.round(w*dpr), H=Math.round(h*dpr);
@@ -1831,73 +2458,13 @@ function fitFlex(cv,fallback){
   var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
   return { ctx:ctx, w:w, h:h };
 }
-function drawCol(){
-  var f=fitFlex(cvCol,230), ctx=f.ctx, W=f.w, H=f.h;
-  var colBg=cssVar('--col-bg'), line=cssVar('--line'), muted=cssVar('--muted'),
-      bead=cssVar('--bead'), beadE=cssVar('--bead-edge'), chain=cssVar('--chain'), ink=cssVar('--ink'), accent=cssVar('--accent');
-  ctx.fillStyle=colBg; ctx.fillRect(0,0,W,H);
-  var padL=34, padR=30, padT=16, padB=22;
-  var cw=W-padL-padR, ch=H-padT-padB;
-  function X(u){ return padL+cw*u/100; } function Y(u){ return padT+ch*u/30; }
-  /* channeling fast lane */
-  if(chanOn){
-    ctx.fillStyle=accent; ctx.globalAlpha=.10;
-    ctx.fillRect(padL,Y(CHAN_Y0),cw,Y(CHAN_Y1)-Y(CHAN_Y0));
-    ctx.globalAlpha=1;
-    ctx.fillStyle=accent; ctx.font='bold 10px sans-serif'; ctx.textAlign='left';
-    ctx.fillText('抜け道（流れが速い）',padL+4,Y(CHAN_Y0)+11);
-  }
-  /* column walls */
-  ctx.strokeStyle=line; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL+cw,padT); ctx.moveTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
-  ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('入口',padL+8,padT+ch+16); ctx.fillText('出口（検出器）',padL+cw-16,padT+ch+16);
-  ctx.fillText(flowStopped?'流れ停止中（拡散のみ）':'移動相の流れ →',padL+cw/2,12);
-  /* flow arrows */
-  ctx.strokeStyle=line; ctx.lineWidth=1;
-  for(var a=0;a<5;a++){ var ax=padL+14+a*(cw-28)/4;
-    ctx.beginPath(); ctx.moveTo(ax,padT+ch+7); ctx.lineTo(ax+10,padT+ch+7); ctx.lineTo(ax+7,padT+ch+4); ctx.moveTo(ax+10,padT+ch+7); ctx.lineTo(ax+7,padT+ch+10); ctx.stroke(); }
-  /* beads with C18 chains */
-  var sc=cw/100;
-  for(var i=0;i<beads.length;i++){
-    var b=beads[i], bx=X(b.x), by=Y(b.y), br=b.r*sc;
-    ctx.fillStyle=bead; ctx.strokeStyle=beadE; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.arc(bx,by,br,0,6.29); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle=chain; ctx.lineWidth=1;
-    for(var q=0;q<7;q++){
-      var ang=q/7*6.28+b.ph, x1=bx+Math.cos(ang)*br*0.55, y1=by+Math.sin(ang)*br*0.55;
-      var x2=bx+Math.cos(ang+0.35)*br*0.95, y2=by+Math.sin(ang+0.35)*br*0.95;
-      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(bx+Math.cos(ang)*br*0.8,by+Math.sin(ang)*br*0.8,x2,y2); ctx.stroke();
-    }
-  }
-  /* molecules */
-  for(var k=0;k<mols.length;k++){
-    var m=mols[k]; if(m.exitTime!==null||m.x<0) continue;
-    var mx=X(m.x), my=Y(m.y);
-    ctx.fillStyle=m.sp.col;
-    ctx.beginPath(); ctx.arc(mx,my,m.state==='ads'?3.1:2.4,0,6.29); ctx.fill();
-    if(m.state==='ads'){ ctx.strokeStyle=m.sp.col; ctx.globalAlpha=.45; ctx.beginPath(); ctx.arc(mx,my,4.6,0,6.29); ctx.stroke(); ctx.globalAlpha=1; }
-  }
-  /* tracked molecule ring */
-  if(tracked&&tracked.exitTime===null&&tracked.x>=0){
-    ctx.strokeStyle=ink; ctx.lineWidth=1.6;
-    var tx=X(tracked.x), ty=Y(tracked.y), rr=8+Math.sin(performance.now()/300)*1.2;
-    ctx.beginPath(); ctx.arc(tx,ty,rr,0,6.29); ctx.stroke();
-    ctx.fillStyle=ink; ctx.font='bold 10px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('注目',tx,ty-rr-3);
-  }
-  if(!mols.length){
-    ctx.fillStyle=muted; ctx.font='13px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('「注入して開始」を押すと、分子が左から流れ込みます',W/2,H/2);
-  }
-}
 function smooth(arr){
   var out=[],i;
   for(i=0;i<arr.length;i++){ var s=0,c=0; for(var d=-1;d<=1;d++){ if(arr[i+d]!==undefined){ s+=arr[i+d]; c++; } } out.push(s/c); }
   return out;
 }
 function drawChrom(){
-  var f=fitFlex(cvCh,250), ctx=f.ctx, W=f.w, H=f.h;
+  var f=fitFlex(cvCh,238), ctx=f.ctx, W=f.w, H=f.h;
   ctx.clearRect(0,0,W,H);
   var line=cssVar('--line'), muted=cssVar('--muted'), grid=cssVar('--grid');
   var padL=44, padR=14, padT=14, padB=30;
@@ -1965,45 +2532,398 @@ function drawChrom(){
     ctx.fillText('注入すると、ここにピークが育ちます',padL+cw/2,padT+ch/2);
   }
 }
-function drawVD(){
-  var f=fitCanvas(cvVD,200), ctx=f.ctx, W=f.w, H=f.h;
-  var line=cssVar('--line'), muted=cssVar('--muted'), grid=cssVar('--grid'), accent=cssVar('--accent'), ink=cssVar('--ink');
-  var padL=48, padR=14, padT=12, padB=30;
+
+/* ================================================================
+   Adsorption-site visualization (visual only).
+   This layer reads simulation state but never writes to it and never
+   calls Math.random, so the measured numbers are untouched.
+   A bead is shown as a strong-site bead while it is actually detaining
+   a molecule on a strong site (recomputed every frame), so the beads
+   that glow are exactly the ones holding molecules back right now.
+   ================================================================ */
+var strongNow={}; /* bead index -> true (detaining a strong-caught molecule) */
+var flashes=[];    /* { b:bead, t:ms, kind:'ads'|'des' } strong-site events */
+var lastSimTimeV=0;
+for(var vbi=0;vbi<beads.length;vbi++) beads[vbi]._vi=vbi;
+function pushFlash(b,kind,now){
+  if(!b||flashes.length>=14) return;
+  for(var i=flashes.length-1;i>=0;i--){ if(flashes[i].b===b&&now-flashes[i].t<150) return; }
+  flashes.push({ b:b, t:now, kind:kind });
+}
+function updateAdsVisuals(now){
+  if(simTime<lastSimTimeV-1e-9){ /* sim was reset: drop stale flashes */
+    flashes.length=0;
+    for(var i=0;i<mols.length;i++) mols[i]._pv=null;
+  }
+  lastSimTimeV=simTime;
+  strongNow={};
+  var sf=+rngStrong.value;
+  for(var k=0;k<mols.length;k++){
+    var m=mols[k];
+    var cur=(m.exitTime!==null)?'out':m.state;
+    if(m.state==='ads'&&m.strong&&m.bead) strongNow[m.bead._vi]=true;
+    var pv=m._pv;
+    if(sf>0&&pv){
+      if(pv.s!=='ads'&&cur==='ads'&&m.strong) pushFlash(m.bead,'ads',now);
+      else if(pv.s==='ads'&&cur!=='ads'&&pv.strong) pushFlash(pv.bead,'des',now);
+    }
+    m._pv={ s:cur, strong:!!m.strong, bead:m.bead };
+  }
+  while(flashes.length&&now-flashes[0].t>750) flashes.shift();
+}
+
+/* ---------- 2D column cross-section (ported from the published edition) ---------- */
+var cvCol=document.getElementById('cvCol');
+function drawCol2D(){
+  if(cvCol.clientWidth<10) return;
+  var f=fitFlex(cvCol,300), ctx=f.ctx, W=f.w, H=f.h;
+  var colBg=cssVar('--col-bg'), line=cssVar('--line'), muted=cssVar('--muted'),
+      beadC=cssVar('--bead'), beadE=cssVar('--bead-edge'), chain=cssVar('--chain'),
+      ink=cssVar('--ink'), accent=cssVar('--accent'), strongC=cssVar('--strong');
+  var sf=+rngStrong.value;
+  ctx.fillStyle=colBg; ctx.fillRect(0,0,W,H);
+  var padL=34, padR=30, padT=16, padB=22;
   var cw=W-padL-padR, ch=H-padT-padB;
-  var xMin=0.3, xMax=2.1, yMax=300, i;
-  for(i=0;i<vdPoints.length;i++) yMax=Math.max(yMax, vdPoints[i].H*1.2);
-  yMax=Math.ceil(yMax/100)*100;
-  function X(v){ return padL+cw*(v-xMin)/(xMax-xMin); } function Y(v){ return padT+ch-(v/yMax)*ch; }
-  ctx.strokeStyle=grid; ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.lineWidth=1;
-  [0.5,1.0,1.5,2.0].forEach(function(v){
-    ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),padT+ch); ctx.stroke();
-    ctx.textAlign='center'; ctx.fillText(v.toFixed(1),X(v),padT+ch+16);
-  });
-  for(var gv=0; gv<=yMax+1; gv+=yMax/2){
-    ctx.beginPath(); ctx.moveTo(padL,Y(gv)); ctx.lineTo(padL+cw,Y(gv)); ctx.stroke();
-    ctx.textAlign='right'; ctx.fillText(Math.round(gv)+'',padL-5,Y(gv)+4);
+  function X(u){ return padL+cw*u/100; } function Y(u){ return padT+ch*u/30; }
+  /* channeling fast lane */
+  if(chanOn){
+    ctx.fillStyle=accent; ctx.globalAlpha=.10;
+    ctx.fillRect(padL,Y(CHAN_Y0),cw,Y(CHAN_Y1)-Y(CHAN_Y0));
+    ctx.globalAlpha=1;
+    ctx.fillStyle=accent; ctx.font='bold 10px sans-serif'; ctx.textAlign='left';
+    ctx.fillText('抜け道（流れが速い）',padL+4,Y(CHAN_Y0)+11);
   }
-  ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
-  ctx.fillStyle=muted; ctx.textAlign='center'; ctx.fillText('流量（mL/min）',padL+cw/2,H-2);
-  ctx.save(); ctx.translate(13,padT+ch/2); ctx.rotate(-Math.PI/2); ctx.fillText('段高さ H（µm）',0,0); ctx.restore();
-  if(!vdPoints.length){
+  /* column walls */
+  ctx.strokeStyle=line; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL+cw,padT); ctx.moveTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
+  ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('入口',padL+8,padT+ch+16); ctx.fillText('出口（検出器）',padL+cw-16,padT+ch+16);
+  ctx.fillText(flowStopped?'流れ停止中（拡散のみ）':'移動相の流れ →',padL+cw/2,12);
+  /* flow arrows */
+  ctx.strokeStyle=line; ctx.lineWidth=1;
+  for(var a=0;a<5;a++){ var ax=padL+14+a*(cw-28)/4;
+    ctx.beginPath(); ctx.moveTo(ax,padT+ch+7); ctx.lineTo(ax+10,padT+ch+7); ctx.lineTo(ax+7,padT+ch+4); ctx.moveTo(ax+10,padT+ch+7); ctx.lineTo(ax+7,padT+ch+10); ctx.stroke(); }
+  /* beads with C18 chains; strong-site beads are tinted and carry site dots */
+  var sc=cw/100, i, b, bx, by, br;
+  for(i=0;i<beads.length;i++){
+    b=beads[i]; bx=X(b.x); by=Y(b.y); br=b.r*sc;
+    var isStrong=sf>0&&!!strongNow[b._vi];
+    ctx.fillStyle=beadC; ctx.strokeStyle=beadE; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(bx,by,br,0,6.29); ctx.fill(); ctx.stroke();
+    if(isStrong){
+      ctx.fillStyle=strongC; ctx.globalAlpha=.34;
+      ctx.beginPath(); ctx.arc(bx,by,br,0,6.29); ctx.fill(); ctx.globalAlpha=1;
+      ctx.strokeStyle=strongC; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.arc(bx,by,br,0,6.29); ctx.stroke();
+    }
+    ctx.strokeStyle=chain; ctx.lineWidth=1;
+    for(var q=0;q<7;q++){
+      var ang=q/7*6.28+b.ph, x1=bx+Math.cos(ang)*br*0.55, y1=by+Math.sin(ang)*br*0.55;
+      var x2=bx+Math.cos(ang+0.35)*br*0.95, y2=by+Math.sin(ang+0.35)*br*0.95;
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(bx+Math.cos(ang)*br*0.8,by+Math.sin(ang)*br*0.8,x2,y2); ctx.stroke();
+    }
+    if(isStrong){
+      ctx.fillStyle=strongC;
+      for(var s2=0;s2<3;s2++){
+        var sa=b.ph+s2*2.1+0.7;
+        ctx.beginPath(); ctx.arc(bx+Math.cos(sa)*br*0.8,by+Math.sin(sa)*br*0.8,2.3,0,6.29); ctx.fill();
+      }
+    }
+  }
+  /* strong-site event flashes (expanding rings on the bead) */
+  var nowF=performance.now();
+  for(i=0;i<flashes.length;i++){
+    var fl=flashes[i], age=(nowF-fl.t)/750; if(age<0||age>1) continue;
+    ctx.strokeStyle=strongC; ctx.globalAlpha=(1-age)*0.85; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(X(fl.b.x),Y(fl.b.y),(fl.b.r*sc)*(0.45+age*1.25),0,6.29); ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  /* molecules: adsorbed ones sit on the bead surface, as in the 3D view */
+  for(var k=0;k<mols.length;k++){
+    var m=mols[k]; if(m.exitTime!==null||m.x<0) continue;
+    var mx=m.x, my=m.y;
+    if(m.state==='ads'&&m.bead){
+      var dx=m.x-m.bead.x, dy=m.y-m.bead.y, dd=Math.sqrt(dx*dx+dy*dy)||1, rr=m.bead.r+0.55;
+      mx=m.bead.x+dx/dd*rr; my=m.bead.y+dy/dd*rr;
+    }
+    var px=X(mx), py=Y(my);
+    if(m.state==='ads'&&m.strong&&m.bead){
+      ctx.strokeStyle=strongC; ctx.globalAlpha=.55; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(X(m.bead.x),Y(m.bead.y)); ctx.lineTo(px,py); ctx.stroke(); ctx.globalAlpha=1;
+    }
+    ctx.fillStyle=m.sp.col;
+    ctx.beginPath(); ctx.arc(px,py,m.state==='ads'?(m.strong?3.8:3.1):2.4,0,6.29); ctx.fill();
+    if(m.state==='ads'){
+      if(m.strong){ ctx.strokeStyle=strongC; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px,py,5.6,0,6.29); ctx.stroke(); }
+      else { ctx.strokeStyle=m.sp.col; ctx.globalAlpha=.45; ctx.beginPath(); ctx.arc(px,py,4.6,0,6.29); ctx.stroke(); ctx.globalAlpha=1; }
+    }
+  }
+  /* tracked molecule ring */
+  if(tracked&&tracked.exitTime===null&&tracked.x>=0){
+    ctx.strokeStyle=ink; ctx.lineWidth=1.6;
+    var tx=X(tracked.x), ty=Y(tracked.y), trr=8+Math.sin(performance.now()/300)*1.2;
+    ctx.beginPath(); ctx.arc(tx,ty,trr,0,6.29); ctx.stroke();
+    ctx.fillStyle=ink; ctx.font='bold 10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('注目',tx,ty-trr-3);
+  }
+  if(!mols.length){
     ctx.fillStyle=muted; ctx.font='13px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('完走すると、ここに自分のデータが1点ずつ貯まります',padL+cw/2,padT+ch/2);
-    return;
-  }
-  var sorted=vdPoints.slice().sort(function(a,b){ return a.F-b.F; });
-  if(sorted.length>=2){
-    ctx.strokeStyle=accent; ctx.globalAlpha=.45; ctx.lineWidth=1.5; ctx.beginPath();
-    for(i=0;i<sorted.length;i++){ var px=X(sorted[i].F), py=Y(sorted[i].H); if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }
-    ctx.stroke(); ctx.globalAlpha=1;
-  }
-  for(i=0;i<vdPoints.length;i++){
-    var p=vdPoints[i];
-    ctx.fillStyle=accent; ctx.beginPath(); ctx.arc(X(p.F),Y(p.H),4.5,0,6.29); ctx.fill();
-    ctx.strokeStyle=ink; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillText('「注入して開始」を押すと、分子が左から流れ込みます',W/2,H/2);
   }
 }
-function drawAll(){ refreshColors(); drawCol(); drawChrom(); drawVD(); }
+
+/* ---------- view mode: 3D column interior <-> 2D cross-section ---------- */
+var viewMode='3d';
+function setView(mode){
+  viewMode=mode;
+  var is2d=(mode==='2d');
+  document.getElementById('wbGl').style.display=is2d?'none':'block';
+  cvCol.style.display=is2d?'block':'none';
+  document.getElementById('btnView3d').classList.toggle('on',!is2d);
+  document.getElementById('btnView2d').classList.toggle('on',is2d);
+  document.getElementById('capView').textContent=is2d?'カラム断面（入口 → 出口）':'カラム内部（入口 → 出口）';
+  document.getElementById('hintView').textContent=is2d?'2D断面図です。丸＝充填剤ビーズ（表面にC18の鎖）／ 点＝分子。止まっている点は吸着中':'ドラッグで回転 ・ ホイールでズーム ・ ダブルクリックで視点リセット';
+  drawAll();
+}
+document.getElementById('btnView3d').addEventListener('click',function(){ setView('3d'); });
+document.getElementById('btnView2d').addEventListener('click',function(){ setView('2d'); });
+
+/* ================================================================
+   3D column interior.
+   Logical coords of the simulation (x 0..100, y 0..30, beads r 3.1)
+   are mapped straight into a horizontal glass tube.
+   No Math.random is consumed here: depth comes from each molecule's
+   own wob value, so the measured numbers stay identical to the original.
+   ================================================================ */
+var S3=0.45; /* logical unit -> world unit */
+function wx(x){ return (x-50)*S3; }
+function wy(y){ return (y-15)*S3; }
+var three3d=null;
+function init3D(){
+  var canvas=document.getElementById('wbGl');
+  var wrap=document.getElementById('glWrap');
+  var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var renderer=new THREE.WebGLRenderer({ canvas:canvas, antialias:true });
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  var scene=new THREE.Scene();
+  scene.background=new THREE.Color(dark?0x151d20:0xfbfcfb);
+  var camera=new THREE.PerspectiveCamera(42,1,0.1,300);
+  var CAM0=new THREE.Vector3(4,13,46), TGT0=new THREE.Vector3(0,0,0);
+  camera.position.copy(CAM0);
+  scene.add(new THREE.HemisphereLight(0xffffff,dark?0x223038:0x9db8ae,0.95));
+  var key=new THREE.DirectionalLight(0xffffff,1.5); key.position.set(10,18,12); scene.add(key);
+  var fill=new THREE.DirectionalLight(0xdfeaf2,0.55); fill.position.set(-12,6,-8); scene.add(fill);
+
+  function stdMat(c,r){ return new THREE.MeshStandardMaterial({ color:c, roughness:r, metalness:0 }); }
+  /* glass tube */
+  var glass=new THREE.Mesh(
+    new THREE.CylinderGeometry(8.6,8.6,50,48,1,true),
+    new THREE.MeshPhysicalMaterial({ color:0xcfe8ef, roughness:0.08, metalness:0, transparent:true, opacity:0.13, depthWrite:false, side:THREE.DoubleSide })
+  );
+  glass.rotation.z=Math.PI/2; scene.add(glass);
+  var steel=stdMat(dark?0x8fa3ab:0x9aa7a4,0.35);
+  [-25.2,25.2].forEach(function(x){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(8.6,0.55,12,48), steel);
+    ring.rotation.y=Math.PI/2; ring.position.x=x; scene.add(ring);
+    var fit=new THREE.Mesh(new THREE.CylinderGeometry(2.0,2.0,2.6,24), steel);
+    fit.rotation.z=Math.PI/2; fit.position.x=x+(x<0?-1.6:1.6); scene.add(fit);
+  });
+  /* mobile-phase tint volume (colour shifts slightly with %B) */
+  var tintMat=new THREE.MeshBasicMaterial({ color:0xbfe0e8, transparent:true, opacity:0.10, depthWrite:false });
+  var tint=new THREE.Mesh(new THREE.BoxGeometry(49.5,16.6,16.6), tintMat);
+  scene.add(tint);
+  var TINT_LO=new THREE.Color(0x9fd3e2), TINT_HI=new THREE.Color(0xf2cf9a), tintCur=new THREE.Color();
+  /* channeling fast lane */
+  var laneMat=new THREE.MeshBasicMaterial({ color:0x0b6e6e, transparent:true, opacity:0.13, depthWrite:false });
+  var lane=new THREE.Mesh(new THREE.BoxGeometry(49.5,(CHAN_Y1-CHAN_Y0)*S3,16.4), laneMat);
+  lane.position.y=wy((CHAN_Y0+CHAN_Y1)/2); lane.visible=false; scene.add(lane);
+  /* bead bed: the simulation's own beads, as a 3-layer slice.
+     Per-instance colours carry the bead colour (material stays white):
+     beads that host a strong adsorption site are tinted. */
+  var beadMat=stdMat(0xffffff,0.65);
+  var beadMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(3.1*S3,14,11), beadMat, beads.length*3);
+  var BEAD_Z=[-2.75,0,2.75];
+  (function(){
+    var d=new THREE.Object3D(), idx=0, white=new THREE.Color(0xffffff);
+    BEAD_Z.forEach(function(z){
+      for(var i=0;i<beads.length;i++){
+        d.position.set(wx(beads[i].x),wy(beads[i].y),z); d.updateMatrix();
+        beadMesh.setMatrixAt(idx,d.matrix);
+        beadMesh.setColorAt(idx,white);
+        idx++;
+      }
+    });
+    beadMesh.instanceMatrix.needsUpdate=true;
+    if(beadMesh.instanceColor) beadMesh.instanceColor.needsUpdate=true;
+  })();
+  scene.add(beadMesh);
+  /* strong adsorption sites: small dots on the surface of strong-site beads (middle layer) */
+  var siteMat=new THREE.MeshBasicMaterial({ color:0xd61c8f });
+  var siteMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(0.30,8,6), siteMat, beads.length*3);
+  siteMesh.count=0; siteMesh.frustumCulled=false; scene.add(siteMesh);
+  /* halo marking molecules currently caught by a strong site */
+  var haloMat=new THREE.MeshBasicMaterial({ color:0xd61c8f, transparent:true, opacity:0.42, depthWrite:false });
+  var haloMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(0.98,10,8), haloMat, 1240);
+  haloMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  haloMesh.count=0; haloMesh.frustumCulled=false; scene.add(haloMesh);
+  /* flash rings for strong-site adsorption / desorption moments */
+  var flashMeshes=[];
+  for(var fi=0;fi<12;fi++){
+    var fm=new THREE.Mesh(new THREE.RingGeometry(0.62,0.86,36),
+      new THREE.MeshBasicMaterial({ color:0xd61c8f, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false }));
+    fm.visible=false; scene.add(fm); flashMeshes.push(fm);
+  }
+  /* molecules: one InstancedMesh per species */
+  var molMeshes={};
+  SPECIES.forEach(function(sp){
+    var im=new THREE.InstancedMesh(new THREE.SphereGeometry(0.52,10,8), stdMat(0x888888,0.35), sp.n);
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    im.count=0; im.frustumCulled=false;
+    scene.add(im); molMeshes[sp.id]=im;
+  });
+  /* tracked molecule ring */
+  var ring2=new THREE.Mesh(new THREE.TorusGeometry(1.05,0.09,10,36),
+    new THREE.MeshBasicMaterial({ color:dark?0xfbbf24:0xd97706 }));
+  ring2.visible=false; scene.add(ring2);
+  /* text sprites for inlet / outlet */
+  function textSprite(text,color){
+    var c=document.createElement('canvas'); c.width=512; c.height=128;
+    var g=c.getContext('2d');
+    g.font='700 52px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+    g.textAlign='center'; g.textBaseline='middle';
+    g.fillStyle=color; g.fillText(text,256,64);
+    var tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false }));
+    sp.scale.set(7.4,1.85,1); return sp;
+  }
+  var inkC=dark?'#cfe0da':'#41605a';
+  var lbIn=textSprite('入口',inkC); lbIn.position.set(-24.5,11.4,0); scene.add(lbIn);
+  var lbOut=textSprite('出口（検出器）',inkC); lbOut.position.set(23.4,11.4,0); scene.add(lbOut);
+  var lbFlow=textSprite('流れ →',inkC); lbFlow.position.set(0,-11.6,0); scene.add(lbFlow);
+  /* controls */
+  var controls=null;
+  if(THREE.OrbitControls){
+    controls=new THREE.OrbitControls(camera,canvas);
+    controls.enableDamping=true; controls.dampingFactor=0.08;
+    controls.minDistance=14; controls.maxDistance=130;
+    controls.target.copy(TGT0);
+  }
+  canvas.addEventListener('dblclick',function(){
+    camera.position.copy(CAM0);
+    if(controls){ controls.target.copy(TGT0); controls.update(); }
+  });
+  function applyScheme(){
+    dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    scene.background.set(dark?0x151d20:0xfbfcfb);
+    beadMat.color.set(0xffffff); /* bead colour lives in the instance colours */
+    SPECIES.forEach(function(sp){ molMeshes[sp.id].material.color.set(sp.col); });
+    ring2.material.color.set(dark?0xfbbf24:0xd97706);
+    var sc=cssVar('--strong'); if(sc){ siteMat.color.set(sc); haloMat.color.set(sc); flashMeshes.forEach(function(fm2){ fm2.material.color.set(sc); }); }
+  }
+  applyScheme();
+  var dummy=new THREE.Object3D();
+  function render(){
+    var w=wrap.clientWidth, h=wrap.clientHeight;
+    if(w>0&&h>0){
+      if(canvas.width!==Math.round(w*renderer.getPixelRatio())||canvas.height!==Math.round(h*renderer.getPixelRatio())){
+        renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+      }
+    }
+    /* mobile phase tint follows current %B (gradient-aware) */
+    var f=(effB()-5)/85; if(f<0)f=0; if(f>1)f=1;
+    tintCur.copy(TINT_LO).lerp(TINT_HI,f); tintMat.color.copy(tintCur);
+    lane.visible=chanOn;
+    /* bead colours + strong-site dots */
+    var sfNow=+rngStrong.value;
+    var baseCol=new THREE.Color(cssVar('--bead')||(dark?0x2c3f3a:0xcfe0da));
+    var strongCol=new THREE.Color(cssVar('--strong')||0xd61c8f);
+    var tmpCol=new THREE.Color();
+    var bIdx=0, sIdx=0;
+    for(var zi=0;zi<BEAD_Z.length;zi++){
+      for(var bi2=0;bi2<beads.length;bi2++){
+        var isS=sfNow>0&&!!strongNow[bi2];
+        tmpCol.copy(baseCol); if(isS) tmpCol.lerp(strongCol,0.55);
+        beadMesh.setColorAt(bIdx++,tmpCol);
+        if(isS&&zi===1){
+          var bb=beads[bi2];
+          for(var sd=0;sd<3;sd++){
+            var sa=bb.ph+sd*2.1+0.7, srr=(bb.r+0.12)*S3;
+            dummy.position.set(wx(bb.x)+Math.cos(sa)*srr, wy(bb.y)+Math.sin(sa)*srr, BEAD_Z[zi]);
+            dummy.scale.setScalar(1); dummy.rotation.set(0,0,0); dummy.updateMatrix();
+            if(sIdx<beads.length*3) siteMesh.setMatrixAt(sIdx++,dummy.matrix);
+          }
+        }
+      }
+    }
+    if(beadMesh.instanceColor) beadMesh.instanceColor.needsUpdate=true;
+    siteMesh.count=sIdx; siteMesh.instanceMatrix.needsUpdate=true;
+    /* molecules */
+    var counts={}, haloN=0;
+    SPECIES.forEach(function(sp){ counts[sp.id]=0; });
+    for(var i=0;i<mols.length;i++){
+      var m=mols[i]; if(m.exitTime!==null) continue;
+      var idx=counts[m.sp.id]++; if(idx>=m.sp.n) continue;
+      var px=wx(m.x), py=wy(m.y), pz=Math.sin(m.wob)*1.15, sc=1;
+      if(m.state==='ads'&&m.bead){
+        var dx=m.x-m.bead.x, dy=m.y-m.bead.y, dd=Math.sqrt(dx*dx+dy*dy)||1;
+        var rr=(m.bead.r+0.55);
+        px=wx(m.bead.x+dx/dd*rr); py=wy(m.bead.y+dy/dd*rr);
+        pz=Math.sin(m.wob)*0.45; sc=m.strong?1.65:1.35;
+      }
+      dummy.position.set(px,py,pz); dummy.scale.setScalar(sc); dummy.rotation.set(0,0,0);
+      dummy.updateMatrix();
+      molMeshes[m.sp.id].setMatrixAt(idx,dummy.matrix);
+      if(m.state==='ads'&&m.strong&&haloN<1240){
+        dummy.scale.setScalar(1); dummy.updateMatrix();
+        haloMesh.setMatrixAt(haloN++,dummy.matrix);
+      }
+    }
+    SPECIES.forEach(function(sp){
+      var im=molMeshes[sp.id]; im.count=counts[sp.id]; im.instanceMatrix.needsUpdate=true;
+    });
+    haloMesh.count=haloN; haloMesh.instanceMatrix.needsUpdate=true;
+    /* strong-site flashes: short expanding rings on the bead */
+    var nowR=performance.now();
+    for(var fi2=0;fi2<flashMeshes.length;fi2++){
+      var fmesh=flashMeshes[fi2], fl2=flashes[fi2];
+      if(!fl2){ fmesh.visible=false; continue; }
+      var age2=(nowR-fl2.t)/750; if(age2<0||age2>1){ fmesh.visible=false; continue; }
+      fmesh.visible=true;
+      fmesh.position.set(wx(fl2.b.x),wy(fl2.b.y),2.95);
+      fmesh.lookAt(camera.position);
+      fmesh.scale.setScalar(0.8+age2*2.6);
+      fmesh.material.opacity=(1-age2)*0.9;
+    }
+    /* tracked ring */
+    if(tracked&&tracked.exitTime===null){
+      ring2.visible=true;
+      ring2.position.set(wx(tracked.x),wy(tracked.y),Math.sin(tracked.wob)*1.15);
+      ring2.lookAt(camera.position);
+      var s=1+Math.sin(performance.now()/300)*0.08; ring2.scale.setScalar(s);
+    } else ring2.visible=false;
+    if(controls) controls.update();
+    renderer.render(scene,camera);
+  }
+  return { render:render, applyScheme:applyScheme };
+}
+try{
+  three3d=init3D();
+}catch(err){
+  var eb=document.getElementById('wbErr');
+  eb.style.display='block';
+  eb.textContent='3D表示を初期化できませんでした（'+err.message+'）。クロマトグラムと実測値はそのまま使えます。';
+}
+
+/* ---------- draw all ---------- */
+function drawAll(){
+  refreshColors(); drawChrom(); updateAdsVisuals(performance.now());
+  if(viewMode==='2d') drawCol2D();
+  else if(three3d) three3d.render();
+}
+if(!three3d){ /* WebGL unavailable: fall back to the 2D cross-section */
+  document.getElementById('btnView3d').disabled=true;
+  setView('2d');
+}
 
 /* ---------- main loop ---------- */
 var lastTs=null;
@@ -2020,7 +2940,8 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 window.addEventListener('resize',drawAll);
-if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll); }
+if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if(three3d) three3d.applyScheme(); drawAll(); }); }
+refreshUnlockNote();
 drawAll(); updateUi(true);
 requestAnimationFrame(frame);
 })();
