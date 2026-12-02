@@ -1340,25 +1340,25 @@
         <div class="zone-body">
           <h3 class="sec">何を見たいか</h3>
           <div class="xm-exp-list" id="xmExpList">
-            <button class="xm-exp" type="button" data-exp="vd">
+            <button class="xm-exp" type="button" data-xexp="vd">
               <span class="xm-exp-top"><b>流量とピークの幅</b><span class="xm-exp-sub">van Deemter実験</span></span>
               <span class="xm-exp-cond">動かす： 流量（0.5 / 1.0 / 1.5 / 2.0 mL/min）</span>
               <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ カラム C18</span>
               <span class="xm-exp-state"></span>
             </button>
-            <button class="xm-exp" type="button" data-exp="temp">
+            <button class="xm-exp" type="button" data-xexp="temp">
               <span class="xm-exp-top"><b>温度の効果</b><span class="xm-exp-sub">温度実験</span></span>
               <span class="xm-exp-cond">動かす： カラム温度（25 / 40 / 55 ℃）</span>
               <span class="xm-exp-cond">固定： %B 27% ・ 流量 1.5 mL/min ・ カラム C18</span>
               <span class="xm-exp-state"></span>
             </button>
-            <button class="xm-exp" type="button" data-exp="bpc">
+            <button class="xm-exp" type="button" data-xexp="bpc">
               <span class="xm-exp-top"><b>移動相 %B の効果</b><span class="xm-exp-sub">%B実験</span></span>
               <span class="xm-exp-cond">動かす： 有機溶媒 %B（20 / 27 / 40 %）</span>
               <span class="xm-exp-cond">固定： 温度 25℃ ・ 流量 1.5 mL/min ・ カラム C18</span>
               <span class="xm-exp-state"></span>
             </button>
-            <button class="xm-exp" type="button" data-exp="deg">
+            <button class="xm-exp" type="button" data-xexp="deg">
               <span class="xm-exp-top"><b>カラムの劣化の影響</b><span class="xm-exp-sub">強い吸着の実験</span></span>
               <span class="xm-exp-cond">動かす： 強い吸着が起こる確率（0 / 2 / 4 %）</span>
               <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ 流量 1.5 mL/min</span>
@@ -3096,6 +3096,9 @@ requestAnimationFrame(frame);
    条件の設定は既存のコントロールを操作し、注入は既存の注入ボタン、
    測定値の読み取りは既存の実測値テーブルから行う。
    シミュレーション中核のコードは無変更。
+   注意: 実験カードの属性は data-xexp にすること。本編が [data-exp] を
+   自分の実験プリセット用に委譲バインドしており、data-exp を使うと
+   クリックのたびに本編のプリセット系列が同時起動して競合する。
    固定条件は本編の DEFAULTS と同じ（%B 27 / 25℃ / 流量 1.5 /
    C18 / A・B・C / アイソクラティック / 強い吸着 0% / 注入 1.0×）。
    系列の値は本編の実験プリセット（vd / temp / bpc）と同じ。
@@ -3355,7 +3358,7 @@ var expBtns=document.querySelectorAll('#xmExpList .xm-exp');
 function status(t){ $('xmStatus').textContent=t; }
 function renderCards(){
   for(var i=0;i<expBtns.length;i++){
-    var key=expBtns[i].getAttribute('data-exp');
+    var key=expBtns[i].getAttribute('data-xexp');
     expBtns[i].classList.toggle('on', key===state.exp);
     expBtns[i].disabled=state.running;
     var st=expBtns[i].querySelector('.xm-exp-state');
@@ -3379,8 +3382,8 @@ function renderProg(){
   if(!e){ box.innerHTML=''; return; }
   box.innerHTML=e.points.map(function(v){
     var p=state.prog[String(v)]||{ st:'wait' };
-    var mark=p.st==='done'?'✓': p.st==='run'?'…': p.st==='fail'?'×':'・';
-    var val=p.st==='done'? '　'+e.headline(p.d) : p.st==='run'? '　測定中…': p.st==='fail'? '　測れませんでした':'';
+    var mark=p.st==='done'?'✓': p.st==='run'?'…': p.st==='fail'?'×': p.st==='stop'?'—':'・';
+    var val=p.st==='done'? '　'+e.headline(p.d) : p.st==='run'? '　測定中…': p.st==='fail'? '　測れませんでした': p.st==='stop'? '　やめました':'';
     return '<div class="xm-prog-row'+(p.st==='run'?' run':'')+'"><span class="xm-prog-pt">'+
            e.pointLabel(v)+'</span><span class="xm-prog-st">'+mark+val+'</span></div>';
   }).join('');
@@ -3396,10 +3399,11 @@ function runOne(e, v, sid, cb){
   applyBase(); e.apply(v);
   segClick('#segSpeed','data-s','4');
   $('btnRun').click();
-  var t0=Date.now();
+  var t0=Date.now(), sawRunning=false;
   state.iv=setInterval(function(){
     if(sid!==state.seriesSeq){ clearInterval(state.iv); state.iv=null; return; }
-    var done=$('stOut').textContent.trim()==='940' && $('btnPause').disabled;
+    if(!$('btnPause').disabled) sawRunning=true; /* the run really started */
+    var done=sawRunning && $('stOut').textContent.trim()==='940' && $('btnPause').disabled;
     if(done){
       clearInterval(state.iv); state.iv=null;
       setTimeout(function(){ if(sid===state.seriesSeq) cb(e.collect()); },400);
@@ -3457,6 +3461,12 @@ function finishSeries(stopped){
   var e=EXPS[state.exp];
   restoreSpeed();
   state.running=false;
+  if(stopped){
+    Object.keys(state.prog).forEach(function(k){
+      if(state.prog[k].st==='run') state.prog[k]={ st:'stop' };
+    });
+    renderProg();
+  }
   renderCards(); showProg(true);
   $('xmStop').style.display='none';
   var rows=sortedRows();
@@ -3484,7 +3494,7 @@ $('xmStop').addEventListener('click',function(){
   finishSeries(true);
 });
 for(var ei=0;ei<expBtns.length;ei++){
-  expBtns[ei].addEventListener('click',function(){ startExp(this.getAttribute('data-exp')); });
+  expBtns[ei].addEventListener('click',function(){ startExp(this.getAttribute('data-xexp')); });
 }
 
 /* ---------- charts ---------- */
