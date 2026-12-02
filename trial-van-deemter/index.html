@@ -3857,6 +3857,7 @@ function finishSession(stopped, back){
     $('xmNext').textContent=stopped? '実験をやめました。'
       : 'うまく測れた点が '+rows.length+' 点しかなかったので、レポートは出せませんでした。もう一度選んでみてください。';
   }
+  renderCards(); /* refresh card state now that lastReport is set */
   if(back) setView('select');
 }
 $('xmBackBtn').addEventListener('click',function(){
