@@ -1406,6 +1406,34 @@
                 <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ 流量 1.5 mL/min</span>
                 <span class="xm-exp-state"></span>
               </button>
+              <button class="xm-exp" type="button" data-xexp="ph">
+                <span class="xm-exp-purpose">pHを変えると、消えるピークがある？</span>
+                <span class="xm-exp-name">pHと化合物Dの保持（pH実験）</span>
+                <span class="xm-exp-cond">動かす： pH 3.0〜9.5（全3回）</span>
+                <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ 流量 1.5 mL/min ・ 化合物 A・B・C・D</span>
+                <span class="xm-exp-state"></span>
+              </button>
+              <button class="xm-exp" type="button" data-xexp="grad">
+                <span class="xm-exp-purpose">グラジエントでピークはどう締まる？</span>
+                <span class="xm-exp-name">グラジエントの効果（流し方の実験）</span>
+                <span class="xm-exp-cond">動かす： 流し方 3段階（全3回）</span>
+                <span class="xm-exp-cond">固定： 温度 25℃ ・ 流量 1.5 mL/min ・ カラム C18</span>
+                <span class="xm-exp-state"></span>
+              </button>
+              <button class="xm-exp" type="button" data-xexp="load">
+                <span class="xm-exp-purpose">試料を入れすぎると、ピークはどう崩れる？</span>
+                <span class="xm-exp-name">過負荷の影響（注入量の実験）</span>
+                <span class="xm-exp-cond">動かす： 注入量 1.0〜5.0 ×（全3回）</span>
+                <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ 流量 1.5 mL/min</span>
+                <span class="xm-exp-state"></span>
+              </button>
+              <button class="xm-exp" type="button" data-xexp="chan">
+                <span class="xm-exp-purpose">流れに偏りがあると、ピークはどうなる？</span>
+                <span class="xm-exp-name">チャネリングの影響（流れの偏りの実験）</span>
+                <span class="xm-exp-cond">動かす： 流れの偏り 2段階（全2回）</span>
+                <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ 流量 1.5 mL/min</span>
+                <span class="xm-exp-state"></span>
+              </button>
             </div>
             <p class="xm-status" id="xmStatus">カードを選ぶと、その実験の画面に移ります。</p>
           </div>
@@ -1419,20 +1447,11 @@
       <section class="zone" id="zoneKnow" aria-label="知る場所">
         <div class="zone-head"><span class="zt">知る</span><span class="zn">プリセット・結果・実験ノート・実測値はこちら</span></div>
         <div class="zone-body">
-          <div class="newtool" id="newToolLine" style="display:none"></div>
-          <h3 class="sec">学び別プリセット（知りたいことから入る）</h3>
-          <div class="preset"><div class="pt"><b>保持の正体</b></div><button class="btn small" data-preset="retention">セットする</button></div>
-          <div class="preset"><div class="pt"><b>分離を詰める</b></div><button class="btn small" data-preset="separation">セットする</button></div>
-          <div class="preset"><div class="pt"><b>テーリングを見たい</b></div><button class="btn small" data-preset="tailing">セットする</button></div>
-          <div class="preset"><div class="pt"><b>pHで保持が消える</b></div><button class="btn small" data-preset="ph">セットする</button></div>
-          <div class="preset"><div class="pt"><b>グラジエントの圧縮</b></div><button class="btn small" data-preset="gradient">セットする</button></div>
-          <div class="live-note" id="presetPoint" style="display:none"></div>
-
-          <h3 class="sec">実験プリセット（比べる実験）</h3>
-          <div class="preset"><div class="pt"><b>van Deemter実験</b></div><button class="btn small" data-exp="vd">実験する</button></div>
-          <div class="preset"><div class="pt"><b>温度実験</b></div><button class="btn small" data-exp="temp">実験する</button></div>
-          <div class="preset"><div class="pt"><b>%B実験</b></div><button class="btn small" data-exp="bpc">実験する</button></div>
-          <div class="live-note" id="expPoint" style="display:none"></div>
+          <details class="nb-drawer" id="presetDrawer">
+            <summary>学び別プリセット<span class="nb-note">知りたいことから条件をセットします</span></summary>
+            <div class="preset"><div class="pt"><b>分離を詰める</b></div><button class="btn small" data-preset="separation">セットする</button></div>
+            <div class="live-note" id="presetPoint" style="display:none"></div>
+          </details>
 
           <h3 class="sec">結果</h3>
           <div class="cmp-diff" id="diffLine" style="display:none"></div>
@@ -1557,71 +1576,12 @@
               <button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button>
             </span>
           </div>
-          <p class="small">条件は実行中に変えてもOK。その瞬間から確率が変わります（途中で%Bを上げる＝簡易グラジエント）。流れを止めると、分子は流れず拡散だけで広がり続けます（ストップフロー）。</p>
-
           <div class="toolgroup" id="grpB">
             <div class="gname">移動相</div>
             <div class="ctl">
               <label for="rngB">有機溶媒 %B <output id="outB">27 %</output></label>
               <input type="range" id="rngB" min="5" max="90" step="1" value="27" />
               <div class="hint">上げると くっつく確率↓・滞在時間↓ → 全員早く出る</div>
-            </div>
-          </div>
-
-          <div class="toolgroup" id="grpFlow" style="display:none">
-            <div class="gname">流量</div>
-            <div class="ctl">
-              <label for="rngF">流量 <output id="outF">1.5 mL/min</output></label>
-              <input type="range" id="rngF" min="0.4" max="2.0" step="0.1" value="1.5" />
-              <div class="hint">流れている間の速さそのものが変わる（t<sub>0</sub>が変わる）</div>
-            </div>
-          </div>
-
-          <div class="toolgroup" id="grpTemp" style="display:none">
-            <div class="gname">温度</div>
-            <div class="ctl">
-              <label for="rngT">カラム温度 <output id="outT">25 ℃</output></label>
-              <input type="range" id="rngT" min="20" max="65" step="1" value="25" />
-              <div class="hint">上げると 離れる（脱着）が速くなる</div>
-            </div>
-          </div>
-
-          <div class="toolgroup" id="grpDPH" style="display:none">
-            <div class="gname">化合物D と pH</div>
-            <div class="btnrow">
-              <button class="btn" id="tglD" aria-pressed="false">化合物Dを入れる: OFF</button>
-            </div>
-            <div class="ctl">
-              <label for="rngPH">pH（化合物D用） <output id="outPH">7.0</output></label>
-              <input type="range" id="rngPH" min="2" max="11" step="0.1" value="7" />
-              <div class="hint">塩基性化合物D（pKa 8.2）は、イオン形ではほぼ保持されず、中性形で保持されます</div>
-            </div>
-          </div>
-
-          <div class="toolgroup" id="grpCol" style="display:none">
-            <div class="gname">カラムの種類（固定相）</div>
-            <div class="segrow">
-              <span class="seg" id="segCol">
-                <button data-c="C18" class="on">C18</button><button data-c="PHENYL">フェニル</button><button data-c="PFP">PFP</button>
-              </span>
-            </div>
-            <p class="small">固定相が変わると、化合物ごとの「くっつきやすさ」の比率が変わります（αが動くのはここ）。数値はモンテカルロの実測のままです。</p>
-          </div>
-
-          <div class="toolgroup" id="grpPhenom" style="display:none">
-            <div class="gname">現象の道具（ピークの崩れ方を再現）</div>
-            <div class="ctl">
-              <label for="rngStrong">強い吸着が起こる確率 <output id="outStrong">0 %</output></label>
-              <input type="range" id="rngStrong" min="0" max="4" step="0.5" value="0" />
-              <div class="hint">吸着が起きるたびに、この確率で「桁違いに長く留まる吸着」が起きます（シラノール様の吸着点に捕まるイメージ）。捕まった分子だけ遅れてテーリングが出ます</div>
-            </div>
-            <div class="ctl">
-              <label for="rngLoad">注入量 <output id="outLoad">1.0 ×</output></label>
-              <input type="range" id="rngLoad" min="0.5" max="5" step="0.5" value="1" />
-              <div class="hint">吸着点には容量があります。増やすと入口付近が飽和し、くっつけなかった分子が先行してフロンティングが出ます（過負荷）</div>
-            </div>
-            <div class="btnrow">
-              <button class="btn" id="tglChan" aria-pressed="false">チャネリング（抜け道）: OFF</button>
             </div>
             <div class="segrow">
               <span class="seg-label">溶出モード</span>
@@ -1641,13 +1601,58 @@
               <div class="ctl">
                 <label for="rngGT">グラジエント時間 <output id="outGT">5.0 min</output></label>
                 <input type="range" id="rngGT" min="1" max="10" step="0.5" value="5" />
-                <div class="hint">注入と同時に開始 %B → 終了 %B へ直線で上げます。遅いピークほど強い溶媒に追いつかれて締まります（ピーク圧縮）</div>
               </div>
             </div>
-            <p class="small">化合物DのON/OFFを切り替えるとシミュレーションはリセットされます。チャネリングは充填の一部に流れの速い抜け道を作り、先行する肩（ショルダー）や二山化を出します。</p>
           </div>
 
-          <div id="unlockNote">完走するたびに新しい道具が増えます（あと <b id="unlockLeft">5</b> 種）</div>
+          <div class="toolgroup" id="grpFlow">
+            <div class="gname">流れ</div>
+            <div class="ctl">
+              <label for="rngF">流量 <output id="outF">1.5 mL/min</output></label>
+              <input type="range" id="rngF" min="0.4" max="2.0" step="0.1" value="1.5" />
+              <div class="hint">流れている間の速さそのものが変わる（t<sub>0</sub>が変わる）</div>
+            </div>
+          </div>
+
+          <div class="toolgroup" id="grpCol">
+            <div class="gname">カラム</div>
+            <div class="ctl">
+              <label for="rngT">カラム温度 <output id="outT">25 ℃</output></label>
+              <input type="range" id="rngT" min="20" max="65" step="1" value="25" />
+              <div class="hint">上げると 離れる（脱着）が速くなる</div>
+            </div>
+            <div class="segrow">
+              <span class="seg-label">カラムの種類（固定相）</span>
+              <span class="seg" id="segCol">
+                <button data-c="C18" class="on">C18</button><button data-c="PHENYL">フェニル</button><button data-c="PFP">PFP</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="toolgroup" id="grpPhenom">
+            <div class="gname">試料と現象</div>
+            <div class="btnrow">
+              <button class="btn" id="tglD" aria-pressed="false">化合物Dを入れる: OFF</button>
+            </div>
+            <div class="ctl">
+              <label for="rngPH">pH（化合物D用） <output id="outPH">7.0</output></label>
+              <input type="range" id="rngPH" min="2" max="11" step="0.1" value="7" />
+              <div class="hint">塩基性化合物D（pKa 8.2）は、イオン形ではほぼ保持されず、中性形で保持されます</div>
+            </div>
+            <div class="ctl">
+              <label for="rngLoad">注入量 <output id="outLoad">1.0 ×</output></label>
+              <input type="range" id="rngLoad" min="0.5" max="5" step="0.5" value="1" />
+              <div class="hint">吸着点には容量があります。増やすと入口付近が飽和し、くっつけなかった分子が先行してフロンティングが出ます（過負荷）</div>
+            </div>
+            <div class="ctl">
+              <label for="rngStrong">強い吸着が起こる確率 <output id="outStrong">0 %</output></label>
+              <input type="range" id="rngStrong" min="0" max="4" step="0.5" value="0" />
+              <div class="hint">吸着が起きるたびに、この確率で「桁違いに長く留まる吸着」が起きます（シラノール様の吸着点に捕まるイメージ）。捕まった分子だけ遅れてテーリングが出ます</div>
+            </div>
+            <div class="btnrow">
+              <button class="btn" id="tglChan" aria-pressed="false">チャネリング（抜け道）: OFF</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -2126,14 +2131,18 @@ document.getElementById('btnPin').addEventListener('click',function(){
   refreshPinUi(); updateDiff(); drawAll();
 });
 
-/* ---------- staged tool unlocking (not a gate: hidden until earned) ---------- */
+/* ---------- tool unlocking: REMOVED. All parameters are available
+   from the start. The helpers stay as no-ops (every tool pre-unlocked)
+   so the finish hook and the preset runner can call them safely.
+   The unlock-note / new-tool banner elements no longer exist. ------ */
 var TOOL_ORDER=['flow','temp','dph','col','phenom'];
 var TOOL_NAME={ flow:'流量', temp:'温度', dph:'化合物D と pH', col:'カラムの種類', phenom:'現象の道具（強い吸着・注入量・チャネリング・グラジエント）' };
 var TOOL_GRP={ flow:'grpFlow', temp:'grpTemp', dph:'grpDPH', col:'grpCol', phenom:'grpPhenom' };
-var unlockedTools={};
+var unlockedTools={ flow:true, temp:true, dph:true, col:true, phenom:true };
 function refreshUnlockNote(){
-  var left=TOOL_ORDER.filter(function(k){ return !unlockedTools[k]; }).length;
   var note=document.getElementById('unlockNote');
+  if(!note) return;
+  var left=TOOL_ORDER.filter(function(k){ return !unlockedTools[k]; }).length;
   if(left>0) note.innerHTML='完走するたびに新しい道具が増えます（あと <b>'+left+'</b> 種）';
   else note.textContent='道具は全部そろいました。条件を組み合わせて、現象を全部試してみてください。';
 }
@@ -3172,7 +3181,10 @@ requestAnimationFrame(frame);
    クリックのたびに本編のプリセット系列が同時起動して競合する。
    固定条件は本編の DEFAULTS と同じ（%B 27 / 25℃ / 流量 1.5 /
    C18 / A・B・C / アイソクラティック / 強い吸着 0% / 注入 1.0×）。
-   系列の値は本編の実験プリセット（vd / temp / bpc）と同じ。
+   系列の値は、もとの本編の実験プリセット（vd / temp / bpc）と同じ。
+   ph / grad は学び別プリセット（pHで保持が消える／グラジエントの
+   圧縮）の条件を土台に系列化したもの。自由に実験側のプリセットは
+   整理済み（残るのは「分離を詰める」だけ）。
    ================================================================ */
 (function(){
 'use strict';
@@ -3583,6 +3595,133 @@ var EXPS={
         yMin:0.8,
         hline:{ y:1.0, label:'左右対称 Tf = 1.0' } });
     }
+  },
+  ph:{
+    title:'pHと化合物Dの保持', varName:'pH', points:[3,8.2,9.5], total:1240,
+    cardPurpose:'pHを変えると、消えるピークがある？',
+    purpose:'塩基性の化合物Dは、pHによって「捕まる形」と「捕まらない形」が切り替わります。pHを変えると、Dのピークがどうなるかを調べます。',
+    fixed:[['有機溶媒 %B','27 %'],['カラム温度','25 ℃'],['流量','1.5 mL/min'],['強い吸着が起こる確率','0 %'],['カラム','C18'],['化合物','A・B・C・D'],['溶出モード','アイソクラティック'],['注入量','1.0 ×']],
+    movedText:'pH（3.0 / 8.2 / 9.5 の 3 点）',
+    pointLabel:function(v){ return 'pH '+v.toFixed(1); },
+    shortLabel:function(v){ return 'pH '+v.toFixed(1); },
+    apply:function(v){ if(!toggleIsOn('tglD')) $('tglD').click(); setSlider('rngPH',v); },
+    collect:function(){ var d=collectCore(); d.tRD=num('mx-D-tR'); d.kD=num('mx-D-k'); d.ND=num('mx-D-N'); return d; },
+    headline:function(d){ return 'D の tR = '+f2(d.tRD)+' min'; },
+    columns:['pH','tR D（min）','k D','N D','tR C（min）'],
+    row:function(v,d){ return [v.toFixed(1), f2(d.tRD), f2(d.kD), isFinite(d.ND)?fmtInt(d.ND):'—', f2(d.tR[2])]; },
+    findings:function(rows){
+      var out=[], lo=rows[0], hi=rows[rows.length-1], mid=null;
+      rows.forEach(function(r){ if(r.v===8.2) mid=r; });
+      out.push('いちばん低い pH '+lo.v.toFixed(1)+' では、化合物Dの保持係数 k は '+f2(lo.d.kD)+' で、保持時間は '+f2(lo.d.tRD)+' min でした。');
+      if(lo.d.kD<0.5) out.push('k がほぼ 0 なので、Dは t0（何も捕まらない目印）とほぼ一緒に出てきて、ピークが消えたように見えます。');
+      if(mid) out.push('pH '+mid.v.toFixed(1)+' は D の pKa（8.2）と同じで、k は '+f2(mid.d.kD)+' でした。捕まる形と捕まらない形が半分ずつ混ざる境目です。');
+      out.push('いちばん高い pH '+hi.v.toFixed(1)+' では k は '+f2(hi.d.kD)+' で、Dは独立したピークとして出てきました。');
+      out.push('塩基性の化合物は、pH が pKa より低いとイオンの形になって固定相に捕まらず、高いと中性の形になって捕まります。A・B・C は pH の影響を受けないので、動いたのは D だけです。');
+      return out;
+    },
+    draw:function(cv,rows){
+      drawLines(cv,{ xLabel:'pH', yLabel:'化合物D の保持時間 tR（min）',
+        xs:rows.map(function(r){ return r.v; }),
+        series:[ { label:'化合物 D', color:cssv('--d'), ys:rows.map(function(r){ return r.d.tRD; }) } ]});
+    }
+  },
+  grad:{
+    title:'グラジエントの効果', varName:'流し方', points:[0,5,2],
+    cardPurpose:'グラジエントでピークはどう締まる？',
+    purpose:'ずっと同じ割合で流す（アイソクラティック）か、途中で %B を上げていく（グラジエント）かで、いちばん遅い化合物Cのピークがどう変わるかを調べます。',
+    fixed:[['カラム温度','25 ℃'],['流量','1.5 mL/min'],['強い吸着が起こる確率','0 %'],['グラジエント開始 %B','10 %'],['グラジエント終了 %B','85 %'],['カラム','C18'],['化合物','A・B・C'],['注入量','1.0 ×']],
+    movedText:'流し方（アイソクラティック（%B 27% 一定）→ グラジエント 5 分 → グラジエント 2 分）',
+    pointLabel:function(v){ return v===0? 'アイソクラティック（%B 27%）' : 'グラジエント '+v+' 分（10→85%）'; },
+    shortLabel:function(v){ return v===0? 'アイソ' : 'グラジ '+v+'分'; },
+    apply:function(v){
+      if(v===0){ segClick('#segGrad','data-g','iso'); setSlider('rngB',27); }
+      else{ setSlider('rngGB0',10); setSlider('rngGB1',85); setSlider('rngGT',v); segClick('#segGrad','data-g','grad'); }
+    },
+    collect:function(){ return collectCore(); },
+    headline:function(d){ return 'C の N = '+fmtInt(d.N[2]); },
+    columns:['流し方','tR C（min）','N（C）','N（平均）','Rs B→C'],
+    row:function(v,d){ return [v===0?'アイソクラティック':('グラジエント '+v+' 分'), f2(d.tR[2]), fmtInt(d.N[2]), fmtInt(d.meanN), f2(d.rsBC)]; },
+    findings:function(rows){
+      var out=[], iso=null, last=null;
+      rows.forEach(function(r){ if(r.v===0) iso=r; else last=r; });
+      if(iso) out.push('アイソクラティック（%B 27% 一定）では、化合物Cは '+f2(iso.d.tR[2])+' min に、N = '+fmtInt(iso.d.N[2])+' で出てきました。');
+      if(iso && last){
+        out.push('グラジエント '+last.v+' 分では、Cは '+f2(last.d.tR[2])+' min と早くなり、N は '+fmtInt(last.d.N[2])+' になりました。');
+        if(last.d.N[2]>iso.d.N[2]*1.1) out.push('流している途中で %B が上がり、後ろから強い溶媒に追いつかれるため、Cのピークは前後に圧縮されて締まります（幅が狭く、Nが大きく見える）。');
+        else out.push('出てくる時間は短くなりましたが、N は大きくは変わりませんでした。');
+      }
+      out.push('グラジエントは、遅い化合物を長い時間待たずに追い出すための方法です。');
+      return out;
+    },
+    draw:function(cv,rows){
+      drawCat(cv, rows,
+        rows.map(function(r){ return EXPS.grad.shortLabel(r.v); }),
+        rows.map(function(r){ return r.d.N[2]; }),
+        '流し方', 'N（化合物C）');
+    }
+  },
+  load:{
+    title:'過負荷の影響', varName:'注入量', points:[1,3,5],
+    cardPurpose:'試料を入れすぎると、ピークはどう崩れる？',
+    purpose:'注入する試料の量を増やすと、吸着点の容量が足りなくなって、ピークの形がどう崩れるかを調べます。',
+    fixed:[['有機溶媒 %B','27 %'],['カラム温度','25 ℃'],['流量','1.5 mL/min'],['強い吸着が起こる確率','0 %']].concat(FIXED_COMMON),
+    movedText:'注入量（1.0 / 3.0 / 5.0 × の 3 点）',
+    pointLabel:function(v){ return '注入量 '+v.toFixed(1)+' ×'; },
+    shortLabel:function(v){ return v.toFixed(1)+'×'; },
+    apply:function(v){ setSlider('rngLoad',v); },
+    collect:function(){ return collectCore(); },
+    headline:function(d){ return 'Tf（平均）= '+f2(d.meanTf); },
+    columns:['注入量（×）','Tf A','Tf B','Tf C','N（平均）'],
+    row:function(v,d){ return [v.toFixed(1), f2(d.tf[0]), f2(d.tf[1]), f2(d.tf[2]), fmtInt(d.meanN)]; },
+    findings:function(rows){
+      var out=[], f=rows[0], l=rows[rows.length-1];
+      out.push('注入量を '+f.v.toFixed(1)+' × から '+l.v.toFixed(1)+' × に増やすと、Tf（平均）は '+f2(f.d.meanTf)+' から '+f2(l.d.meanTf)+' になりました。');
+      if(l.d.meanTf<0.9) out.push('Tf が 1.0 を下回ると、ピークの前の方が伸びた形（フロンティング）です。吸着点がいっぱいで、くっつけなかった分子が先に進んでしまうためです。');
+      else if(l.d.meanTf<f.d.meanTf-0.05) out.push('Tf は 1.0 より小さくなる方向に動きました。前の方が伸びる（フロンティング）が出始めています。');
+      else out.push('Tf は大きくは変わりませんでした。');
+      if(l.d.meanN<f.d.meanN*0.95) out.push('N（平均）は '+fmtInt(f.d.meanN)+' から '+fmtInt(l.d.meanN)+' へ下がりました。ピークが太くなると、分離も悪くなります。');
+      else out.push('N（平均）は '+fmtInt(f.d.meanN)+' から '+fmtInt(l.d.meanN)+' で、ほぼ変わりませんでした。');
+      out.push('試料は多ければよいわけではなく、カラムの容量に合った量を入れることが大事です。');
+      return out;
+    },
+    draw:function(cv,rows){
+      drawLines(cv,{ xLabel:'注入量（×）', yLabel:'Tf（平均）',
+        xs:rows.map(function(r){ return r.v; }),
+        series:[ { label:'Tf（平均）', color:cssv('--accent'), ys:rows.map(function(r){ return r.d.meanTf; }) } ],
+        hline:{ y:1.0, label:'左右対称 Tf = 1.0' } });
+    }
+  },
+  chan:{
+    title:'チャネリングの影響', varName:'流れの偏り', points:[0,1],
+    cardPurpose:'流れに偏りがあると、ピークはどうなる？',
+    purpose:'カラムの中に流れの速い「抜け道」があると、分子の進み方にばらつきが出て、ピークがどうなるかを調べます。',
+    fixed:[['有機溶媒 %B','27 %'],['カラム温度','25 ℃'],['流量','1.5 mL/min'],['強い吸着が起こる確率','0 %']].concat(FIXED_COMMON),
+    movedText:'流れの偏り（なし → あり（抜け道）の 2 段階）',
+    pointLabel:function(v){ return v===0? '偏りなし' : '偏りあり（抜け道）'; },
+    shortLabel:function(v){ return v===0? 'なし' : 'あり'; },
+    apply:function(v){ if(toggleIsOn('tglChan')!==!!v) $('tglChan').click(); },
+    collect:function(){ return collectCore(); },
+    headline:function(d){ return 'N（平均）= '+fmtInt(d.meanN); },
+    columns:['流れの偏り','N（平均）','Rs（小さい方）','Tf（平均）'],
+    row:function(v,d){ return [v===0?'なし':'あり', fmtInt(d.meanN), f2(d.rsMin), f2(d.meanTf)]; },
+    findings:function(rows){
+      var out=[], f=rows[0], l=rows[rows.length-1];
+      if(rows.length>=2 && l.v!==f.v){
+        out.push('偏りがないとき、N（平均）は '+fmtInt(f.d.meanN)+'、Rs（小さい方）は '+f2(f.d.rsMin)+' でした。');
+        out.push('抜け道があると、N（平均）は '+fmtInt(l.d.meanN)+'、Rs（小さい方）は '+f2(l.d.rsMin)+' になりました。');
+        if(l.d.meanN<f.d.meanN*0.95) out.push('抜け道を通った分子が先に出て、残りは通常の速さで出るため、ピークが太くなったり、肩が出たりします。カラムの詰まり具合（充填の均一さ）が、そのままピークの形に出ます。');
+        else out.push('N は大きくは変わりませんでした。');
+      }else{
+        out.push('2 段階の両方は測れませんでした。');
+      }
+      return out;
+    },
+    draw:function(cv,rows){
+      drawCat(cv, rows,
+        rows.map(function(r){ return EXPS.chan.shortLabel(r.v); }),
+        rows.map(function(r){ return r.d.meanN; }),
+        '流れの偏り', 'N（平均）');
+    }
   }
 };
 
@@ -3817,7 +3956,7 @@ function tick(){
   }
   if(state.phase==='run'){
     var out=$('stOut').textContent.trim();
-    if(state.sawRun && out==='940' && $('btnPause').disabled){
+    if(state.sawRun && out===String(e.total||940) && $('btnPause').disabled){
       stopWatch();
       var sid=state.sid;
       setTimeout(function(){ if(state.session && state.sid===sid && state.phase==='run') collectAndAdvance(); },450);
@@ -4007,6 +4146,48 @@ function drawLines(cv,cfg){
     });
     ctx.font='11px sans-serif'; ctx.textAlign='left';
     ctx.fillText('― '+s.label, padL+8+si*110, 14);
+  });
+}
+
+/* categorical line chart (for experiments whose variable is not a
+   plain number line, e.g. iso -> gradient 5 min -> gradient 2 min) */
+function drawCat(cv, rows, labels, ys, xLabel, yLabel){
+  if(!cv || cv.clientWidth<50) return;
+  var f=prepCanvas(cv,240), ctx=f.ctx, W=f.w, H=f.h;
+  var line=cssv('--line'), muted=cssv('--muted'), grid=cssv('--grid')||line,
+      accent=cssv('--accent'), ink=cssv('--ink');
+  var padL=48, padR=14, padT=12, padB=30, cw=W-padL-padR, ch=H-padT-padB;
+  var yMax=0;
+  ys.forEach(function(y){ if(isFinite(y)) yMax=Math.max(yMax,y); });
+  if(!(yMax>0)) return;
+  var raw=yMax*1.2, step=Math.pow(10,Math.floor(Math.log10(raw||1)));
+  yMax=Math.ceil(raw/step)*step;
+  function X(i){ return padL+cw*(rows.length===1? 0.5 : i/(rows.length-1)); }
+  function Y(v){ return padT+ch-(v/yMax)*ch; }
+  ctx.strokeStyle=grid; ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.lineWidth=1;
+  [0,yMax/2,yMax].forEach(function(gv){
+    ctx.beginPath(); ctx.moveTo(padL,Y(gv)); ctx.lineTo(padL+cw,Y(gv)); ctx.stroke();
+    ctx.textAlign='right'; ctx.fillText(Math.round(gv)+'',padL-5,Y(gv)+4);
+  });
+  rows.forEach(function(r,i){
+    ctx.beginPath(); ctx.moveTo(X(i),padT); ctx.lineTo(X(i),padT+ch); ctx.stroke();
+    ctx.textAlign='center'; ctx.fillText(labels[i],X(i),padT+ch+16);
+  });
+  ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
+  ctx.fillStyle=muted; ctx.textAlign='center'; ctx.fillText(xLabel,padL+cw/2,H-2);
+  ctx.save(); ctx.translate(13,padT+ch/2); ctx.rotate(-Math.PI/2); ctx.fillText(yLabel,0,0); ctx.restore();
+  ctx.strokeStyle=accent; ctx.fillStyle=accent; ctx.lineWidth=2;
+  ctx.beginPath();
+  var started=false;
+  rows.forEach(function(r,i){
+    var y=ys[i]; if(!isFinite(y)){ started=false; return; }
+    if(!started){ ctx.moveTo(X(i),Y(y)); started=true; } else ctx.lineTo(X(i),Y(y));
+  });
+  ctx.stroke();
+  rows.forEach(function(r,i){
+    var y=ys[i]; if(!isFinite(y)) return;
+    ctx.beginPath(); ctx.arc(X(i),Y(y),4.5,0,6.29); ctx.fill();
+    ctx.strokeStyle=ink; ctx.lineWidth=1; ctx.stroke();
   });
 }
 
