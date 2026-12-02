@@ -496,6 +496,11 @@
   .xm-next{ font-size:.92rem; font-weight:700; line-height:1.6; background:var(--panel2);
     border:1px solid var(--accent); border-radius:10px; padding:8px 11px; margin:0 0 8px; }
   .xm-next:empty{ display:none; }
+  #xmTransport{ margin:0 0 10px; }
+  #xmTransport:empty{ display:none; }
+  #xmTransport > .btn{ width:100%; }
+  #xmTransport .btnrow{ display:flex; gap:8px; margin-top:8px; }
+  #xmTransport .btnrow .btn{ flex:1; }
   .xm-prog-row{ display:flex; align-items:baseline; gap:8px; padding:4px 8px;
     border:1px solid var(--line); border-radius:8px; background:var(--panel2); margin-bottom:3px;
     font-size:.86rem; font-variant-numeric:tabular-nums; }
@@ -1373,30 +1378,30 @@
             <h3 class="sec">何を知りたいか</h3>
             <div class="xm-exp-list" id="xmExpList">
               <button class="xm-exp" type="button" data-xexp="vd">
-                <span class="xm-exp-name">流量とピークの幅（van Deemter実験）</span>
                 <span class="xm-exp-purpose">速く流すと、ピークはどう変わる？</span>
-                <span class="xm-exp-cond">動かす： 流量 0.5〜2.0 mL/min</span>
+                <span class="xm-exp-name">流量とピークの幅（van Deemter実験）</span>
+                <span class="xm-exp-cond">動かす： 流量 0.5〜2.0 mL/min（全4回）</span>
                 <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ カラム C18</span>
                 <span class="xm-exp-state"></span>
               </button>
               <button class="xm-exp" type="button" data-xexp="temp">
-                <span class="xm-exp-name">温度の効果（温度実験）</span>
                 <span class="xm-exp-purpose">温めると、何が変わる？</span>
-                <span class="xm-exp-cond">動かす： カラム温度 25〜55 ℃</span>
+                <span class="xm-exp-name">温度の効果（温度実験）</span>
+                <span class="xm-exp-cond">動かす： カラム温度 25〜55 ℃（全3回）</span>
                 <span class="xm-exp-cond">固定： %B 27% ・ 流量 1.5 mL/min ・ カラム C18</span>
                 <span class="xm-exp-state"></span>
               </button>
               <button class="xm-exp" type="button" data-xexp="bpc">
-                <span class="xm-exp-name">移動相 %B の効果（%B実験）</span>
                 <span class="xm-exp-purpose">溶かす力の強さを変えると、何が変わる？</span>
-                <span class="xm-exp-cond">動かす： 有機溶媒 %B 20〜40 %</span>
+                <span class="xm-exp-name">移動相 %B の効果（%B実験）</span>
+                <span class="xm-exp-cond">動かす： 有機溶媒 %B 20〜40 %（全3回）</span>
                 <span class="xm-exp-cond">固定： 温度 25℃ ・ 流量 1.5 mL/min ・ カラム C18</span>
                 <span class="xm-exp-state"></span>
               </button>
               <button class="xm-exp" type="button" data-xexp="deg">
-                <span class="xm-exp-name">カラムの劣化の影響（強い吸着の実験）</span>
                 <span class="xm-exp-purpose">カラムが傷むと、ピークはどう崩れる？</span>
-                <span class="xm-exp-cond">動かす： 強い吸着が起こる確率 0〜4 %</span>
+                <span class="xm-exp-name">カラムの劣化の影響（強い吸着の実験）</span>
+                <span class="xm-exp-cond">動かす： 強い吸着が起こる確率 0〜4 %（全3回）</span>
                 <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ 流量 1.5 mL/min</span>
                 <span class="xm-exp-state"></span>
               </button>
@@ -1514,6 +1519,7 @@
           </div>
           <div id="xmExpView" style="display:none">
             <div class="xm-next" id="xmNext"></div>
+      <div id="xmTransport"></div>
             <h3 class="sec">進み具合</h3>
             <div id="xmProgList"></div>
             <div id="xmCmpWrap" style="display:none">
@@ -3618,6 +3624,27 @@ function setView(v){
   $('xmGuideView').style.display=sel? '' : 'none';
   $('xmExpView').style.display=sel? 'none' : '';
   if(!sel) renderCmp();
+  renderCards();
+}
+
+/* The workbench transport buttons (btnRun + pause/reset row) live inside
+   #zoneCtrl, which auto mode hides -- a learner could not press inject.
+   During an experiment session, move them into the experiment screen
+   (under the guidance box); restore them when the session ends. Moving
+   the nodes keeps production's own handlers (bound by id) intact. */
+var tHome=null;
+function moveTransport(toExp){
+  var br=$('btnRun'); if(!br) return;
+  var row=(br.nextElementSibling && br.nextElementSibling.classList.contains('btnrow'))
+    ? br.nextElementSibling : null;
+  if(toExp){
+    var tr=$('xmTransport'); if(!tr || br.parentNode===tr) return;
+    if(!tHome) tHome={ parent: br.parentNode, next: row? row.nextSibling : br.nextSibling };
+    tr.appendChild(br); if(row) tr.appendChild(row);
+  }else if(tHome){
+    tHome.parent.insertBefore(br, tHome.next);
+    if(row) tHome.parent.insertBefore(row, tHome.next);
+  }
 }
 
 /* ---------- selection cards / detail / progress ---------- */
@@ -3754,6 +3781,7 @@ function startExp(key){
   $('xmProgress').textContent='';
   state.savedSpeed=segState('#segSpeed');
   state.session=true; state.idx=0; state.sid++;
+  moveTransport(true);
   setView('exp');
   renderDetail(); renderProg(); renderCards(); updateBackBtn();
   preparePoint();
@@ -3766,7 +3794,7 @@ function preparePoint(){
   state.phase='wait'; state.sawRun=false; state.zeroStreak=0;
   renderProg();
   $('xmNext').textContent=(state.idx+1)+' / '+e.points.length+' 本目： '+e.pointLabel(v)+
-    ' の条件がセットできました。真ん中の「▶ 注入して開始」ボタンを押してください。';
+    ' の条件がセットできました。下の「▶ 注入して開始」ボタンを押してください。';
   setGlow(true);
   startWatch();
 }
@@ -3835,6 +3863,7 @@ function sortedRows(){
 function finishSession(stopped, back){
   var e=EXPS[state.exp]; if(!e) return;
   stopWatch(); setGlow(false);
+  moveTransport(false);
   state.session=false; state.phase=null;
   restoreSpeed();
   renderCards(); renderProg(); updateBackBtn();
@@ -3858,7 +3887,16 @@ function finishSession(stopped, back){
       : 'うまく測れた点が '+rows.length+' 点しかなかったので、レポートは出せませんでした。もう一度選んでみてください。';
   }
   renderCards(); /* refresh card state now that lastReport is set */
-  if(back) setView('select');
+  if(back){
+    if(stopped && rows.length>=2){
+      /* a partial report exists: stay on the experiment screen so the
+         learner can actually open it; one more "back" goes to select */
+      $('xmStatus').textContent='実験をやめました。';
+    }else{
+      if(stopped) $('xmStatus').textContent='実験をやめました。カードを選ぶと、その実験の画面に移ります。';
+      setView('select');
+    }
+  }
 }
 $('xmBackBtn').addEventListener('click',function(){
   if(state.session){
