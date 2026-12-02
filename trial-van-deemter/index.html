@@ -35,7 +35,7 @@
       body{ margin:0; background:var(--bg); color:var(--ink);
         font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
         line-height:1.65; }
-      .wrap{ max-width:1060px; margin:0 auto; padding:18px 16px 40px; }
+      .wrap{ max-width:none; margin:0 auto; padding:18px 10px 40px; }
       h1{ font-size:1.55rem; margin:2px 0 4px; letter-spacing:.02em; }
       h1 .sub{ font-size:.85rem; color:var(--muted); font-weight:600; margin-left:.5em; letter-spacing:.06em; }
       .lead{ color:var(--muted); margin:0 0 14px; font-size:.95rem; max-width:46em; }
@@ -449,19 +449,30 @@
 
     </style>
 <style>
-  /* ===== trial: experiment mode (van Deemter) — added for the trial build only ===== */
+  /* ===== trial: auto mode (manual / auto) — added for the trial build only =====
+     The two auto panels take the exact slots of the zones they replace
+     (left 308px / right 322px), so the center stage and the chromatogram
+     keep the same place and size in both modes. */
   .xm-modebar{ flex:0 0 auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
     padding:7px 10px 3px; }
   .xm-modelabel{ font-weight:800; font-size:.82rem; letter-spacing:.05em; color:var(--muted); }
   .xm-seg button.on{ background:var(--accent); color:var(--accent-ink); }
   .xm-modenote{ font-size:.8rem; color:var(--muted); }
-  #xmPanel{ flex:0 0 600px; max-width:58%; }
-  .xm-exp-list{ display:flex; flex-direction:column; gap:4px; margin-bottom:4px; }
+  #xmPanel{ flex:0 0 308px; }
+  #xmSide{ flex:0 0 322px; }
+  @media (max-width:980px){
+    #xmPanel,#xmSide{ flex:0 0 auto; }
+  }
+  .xm-exp-list{ display:flex; flex-direction:column; gap:6px; margin-bottom:4px; }
   .xm-exp{ appearance:none; text-align:left; border:1px solid var(--line); background:var(--panel2);
-    color:var(--ink); border-radius:10px; padding:7px 10px; cursor:pointer; min-height:2.6rem;
-    display:flex; align-items:baseline; gap:8px; font:inherit; }
+    color:var(--ink); border-radius:10px; padding:8px 10px; cursor:pointer; min-height:2.6rem;
+    display:flex; flex-direction:column; gap:2px; font:inherit; width:100%; }
+  .xm-exp-top{ display:flex; align-items:baseline; gap:8px; }
   .xm-exp b{ font-size:.92rem; }
-  .xm-exp span{ font-size:.75rem; color:var(--muted); }
+  .xm-exp-sub{ font-size:.75rem; color:var(--muted); }
+  .xm-exp-cond{ font-size:.74rem; color:var(--muted); line-height:1.45; }
+  .xm-exp-state{ font-size:.74rem; font-weight:800; color:var(--accent); min-height:0; }
+  .xm-exp-state:empty{ display:none; }
   .xm-exp.on{ border-color:var(--accent); background:var(--panel); }
   .xm-exp:disabled{ opacity:.55; cursor:default; }
   .xm-purpose{ margin:2px 0 6px; font-size:.92rem; }
@@ -472,28 +483,18 @@
   .xm-fixed li b{ font-size:.9rem; font-variant-numeric:tabular-nums; }
   .xm-fixed li em{ font-style:normal; font-size:.68rem; font-weight:800; letter-spacing:.06em;
     color:var(--accent); border:1px solid var(--accent); border-radius:20px; padding:0 7px; }
-  .xm-flows{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-  .xm-flows button{ appearance:none; border:1px solid var(--line); background:var(--panel);
-    color:var(--ink); border-radius:10px; padding:8px 14px; font:inherit; font-weight:700;
-    font-variant-numeric:tabular-nums; cursor:pointer; min-height:2.6rem; }
-  .xm-flows button.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-  .xm-flows button:disabled{ opacity:.45; cursor:default; }
-  .xm-flows .xm-cnt{ font-size:.7rem; font-weight:800; margin-left:5px; opacity:.85; }
-  .xm-unit{ font-size:.82rem; color:var(--muted); }
-  .xm-flowstate{ font-size:.8rem; color:var(--muted); margin:4px 0 0; min-height:1.2em; }
-  .xm-run{ width:100%; margin-top:8px; font-size:1rem; padding:12px; }
-  .xm-stop{ width:100%; margin-top:6px; }
-  .xm-clear{ appearance:none; border:0; background:none; color:var(--muted); font:inherit;
-    font-size:.72rem; letter-spacing:0; cursor:pointer; text-decoration:underline; padding:2px 4px; min-height:0; }
+  .xm-move{ font-size:.9rem; background:var(--panel2); border:1px solid var(--line);
+    border-radius:8px; padding:5px 8px; margin:0 0 6px; }
+  .xm-stop{ width:100%; margin-top:8px; }
   .xm-status{ font-size:.88rem; background:var(--panel2); border:1px solid var(--line);
     border-radius:10px; padding:8px 12px; margin-top:8px; }
   .xm-empty{ font-size:.86rem; color:var(--muted); margin:2px 0 6px; }
-  .xm-runtable{ width:100%; border-collapse:collapse; font-size:.86rem; font-variant-numeric:tabular-nums; margin-bottom:6px; }
-  .xm-runtable th,.xm-runtable td{ border-bottom:1px solid var(--line); padding:3px 6px; text-align:right; }
-  .xm-runtable th:first-child,.xm-runtable td:first-child{ text-align:left; }
-  .xm-runtable th{ color:var(--muted); font-size:.72rem; letter-spacing:.05em; }
-  #xmVD{ width:100%; display:block; }
-  .xm-hn{ font-weight:400; color:var(--muted); font-size:.72rem; letter-spacing:0; }
+  .xm-prog-row{ display:flex; align-items:baseline; gap:8px; padding:4px 8px;
+    border:1px solid var(--line); border-radius:8px; background:var(--panel2); margin-bottom:3px;
+    font-size:.86rem; font-variant-numeric:tabular-nums; }
+  .xm-prog-row.run{ border-color:var(--accent); }
+  .xm-prog-pt{ flex:0 0 auto; font-weight:700; }
+  .xm-prog-st{ flex:1 1 auto; color:var(--muted); }
   .xm-report-row{ display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap; }
   .xm-progress{ font-size:.82rem; color:var(--muted); }
   #xmOverlay{ position:fixed; inset:0; background:rgba(8,12,14,.55); z-index:80;
@@ -1325,60 +1326,46 @@
       </div>
       <div class="wb-app">
       <div class="xm-modebar">
-        <span class="xm-modelabel">モード</span>
+        <span class="xm-modelabel">マニュアル？ オートマ？</span>
         <span class="seg xm-seg" id="xmModeSeg" role="group" aria-label="モード切替">
-          <button type="button" data-m="obs" class="on">観察モード</button><button type="button" data-m="exp">実験モード</button>
+          <button type="button" data-m="obs" class="on">マニュアル</button><button type="button" data-m="exp">オートマ</button>
         </span>
-        <span class="xm-modenote" id="xmModeNote">観察モード： カラムの中を眺めて、自由に条件を変える場所です</span>
+        <span class="xm-modenote" id="xmModeNote">マニュアル： カラムの中を眺めて、条件を自由に変える場所です</span>
       </div>
 
 <main>
-      <!-- ================= 実験モード（試作：van Deemter実験） ================= -->
-      <section class="zone" id="xmPanel" style="display:none" aria-label="実験モード">
-        <div class="zone-head"><span class="zt">実験</span><span class="zn">条件を固定して、動かすのは1つだけ</span></div>
+      <!-- ================= オートマ（試作）：左＝何を見たいか ================= -->
+      <section class="zone" id="xmPanel" style="display:none" aria-label="オートマで選ぶ場所">
+        <div class="zone-head"><span class="zt">選ぶ</span><span class="zn">オートマ： 見たいものを選ぶだけ</span></div>
         <div class="zone-body">
-          <h3 class="sec">実験を選ぶ</h3>
-          <div class="xm-exp-list">
-            <button class="xm-exp on" type="button" id="xmExpVd"><b>流量とピークの幅</b><span>van Deemter実験</span></button>
-            <button class="xm-exp" type="button" disabled><b>温度とピークの幅</b><span>これから</span></button>
-            <button class="xm-exp" type="button" disabled><b>%Bと保持の変わり方</b><span>これから</span></button>
-            <button class="xm-exp" type="button" disabled><b>カラムの劣化の影響</b><span>これから</span></button>
+          <h3 class="sec">何を見たいか</h3>
+          <div class="xm-exp-list" id="xmExpList">
+            <button class="xm-exp" type="button" data-exp="vd">
+              <span class="xm-exp-top"><b>流量とピークの幅</b><span class="xm-exp-sub">van Deemter実験</span></span>
+              <span class="xm-exp-cond">動かす： 流量（0.5 / 1.0 / 1.5 / 2.0 mL/min）</span>
+              <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ カラム C18</span>
+              <span class="xm-exp-state"></span>
+            </button>
+            <button class="xm-exp" type="button" data-exp="temp">
+              <span class="xm-exp-top"><b>温度の効果</b><span class="xm-exp-sub">温度実験</span></span>
+              <span class="xm-exp-cond">動かす： カラム温度（25 / 40 / 55 ℃）</span>
+              <span class="xm-exp-cond">固定： %B 27% ・ 流量 1.5 mL/min ・ カラム C18</span>
+              <span class="xm-exp-state"></span>
+            </button>
+            <button class="xm-exp" type="button" data-exp="bpc">
+              <span class="xm-exp-top"><b>移動相 %B の効果</b><span class="xm-exp-sub">%B実験</span></span>
+              <span class="xm-exp-cond">動かす： 有機溶媒 %B（20 / 27 / 40 %）</span>
+              <span class="xm-exp-cond">固定： 温度 25℃ ・ 流量 1.5 mL/min ・ カラム C18</span>
+              <span class="xm-exp-state"></span>
+            </button>
+            <button class="xm-exp" type="button" data-exp="deg">
+              <span class="xm-exp-top"><b>カラムの劣化の影響</b><span class="xm-exp-sub">強い吸着の実験</span></span>
+              <span class="xm-exp-cond">動かす： 強い吸着が起こる確率（0 / 2 / 4 %）</span>
+              <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ 流量 1.5 mL/min</span>
+              <span class="xm-exp-state"></span>
+            </button>
           </div>
-
-          <h3 class="sec">この実験の目的</h3>
-          <p class="xm-purpose">流量を変えると、ピークの幅（段高さ H）がどう変わるかを調べます。H が小さいほど、ピークは細くなります。</p>
-
-          <h3 class="sec">固定した条件（触れません）</h3>
-          <ul class="xm-fixed">
-            <li><span>有機溶媒 %B</span><b>27 %</b><em>固定</em></li>
-            <li><span>カラム温度</span><b>25 ℃</b><em>固定</em></li>
-            <li><span>カラム</span><b>C18</b><em>固定</em></li>
-            <li><span>化合物</span><b>A・B・C</b><em>固定</em></li>
-            <li><span>溶出モード</span><b>アイソクラティック</b><em>固定</em></li>
-            <li><span>強い吸着が起こる確率</span><b>0 %</b><em>固定</em></li>
-            <li><span>注入量</span><b>1.0 ×</b><em>固定</em></li>
-          </ul>
-
-          <h3 class="sec">動かすのは流量だけ</h3>
-          <div class="xm-flows" id="xmFlows" role="group" aria-label="流量を選ぶ">
-            <button type="button" data-f="0.5">0.5</button><button type="button" data-f="1.0" class="on">1.0</button><button type="button" data-f="1.5">1.5</button><button type="button" data-f="2.0">2.0</button>
-            <span class="xm-unit">mL/min</span>
-          </div>
-          <p class="xm-flowstate" id="xmFlowState"></p>
-          <button class="btn primary xm-run" id="xmRun" type="button">▶ この流量で注入する</button>
-          <button class="btn xm-stop" id="xmStop" type="button" style="display:none">■ 測定をやめる</button>
-          <p class="xm-status" id="xmStatus">流量を選んで注入すると、真ん中の画面で分子が旅をします。終わると下に記録と点が積もります。</p>
-
-          <div class="xm-report-row">
-            <button class="btn" id="xmReportBtn" type="button" disabled>実験レポートを見る</button>
-            <span class="xm-progress" id="xmProgress"></span>
-          </div>
-
-          <h3 class="sec">実験の記録 <button class="xm-clear" id="xmClear" type="button" style="display:none">記録を消す</button></h3>
-          <div id="xmRunList"><p class="xm-empty">まだランがありません。</p></div>
-
-          <h3 class="sec">van Deemter プロット <span class="xm-hn">自分のランだけが点になります</span></h3>
-          <canvas id="xmVD" height="216"></canvas>
+          <p class="xm-status" id="xmStatus">見たいものを選ぶと、条件をそろえた系列を自動で走らせます。終わると実験レポートが出ます。真ん中の画面で、分子の旅を見ていてください。</p>
         </div>
       </section>
 
@@ -1467,6 +1454,23 @@
         <div id="wbChromWrap">
           <div class="ch-head"><b>クロマトグラム</b><span>出口に到達した分子を時間ビンで数えたもの。灰色の細線は前回（または固定した基準）のラン</span></div>
           <canvas id="cvChrom"></canvas>
+        </div>
+      </section>
+
+      <!-- ================= オートマ（試作）：右＝実験の内容と結果 ================= -->
+      <section class="zone" id="xmSide" style="display:none" aria-label="オートマの結果">
+        <div class="zone-head"><span class="zt">結果</span><span class="zn">実験の内容と進み具合はこちら</span></div>
+        <div class="zone-body">
+          <div id="xmDetail"><p class="xm-empty">まだ実験を選んでいません。左の「何を見たいか」から選んでください。</p></div>
+          <div id="xmProgWrap" style="display:none">
+            <h3 class="sec">進み具合</h3>
+            <div id="xmProgList"></div>
+            <button class="btn xm-stop" id="xmStop" type="button" style="display:none">■ 実験をやめる</button>
+          </div>
+          <div class="xm-report-row" id="xmReportRow" style="display:none">
+            <button class="btn primary" id="xmReportBtn" type="button">実験レポートを見る</button>
+            <span class="xm-progress" id="xmProgress"></span>
+          </div>
         </div>
       </section>
 
@@ -1583,11 +1587,11 @@
         </div>
       </section>
     </main>
-    <!-- ================= 実験レポート（試作） ================= -->
+    <!-- ================= 実験レポート（試作：オートマ） ================= -->
     <div id="xmOverlay" style="display:none">
       <div class="xm-report" role="dialog" aria-label="実験レポート">
         <div class="xm-report-head">
-          <span class="xm-report-title">実験レポート： 流量とピークの幅</span>
+          <span class="xm-report-title" id="xmRepTitle">実験レポート</span>
           <button class="btn small" id="xmRepClose" type="button">← 実験にもどる</button>
         </div>
         <div id="xmRepBody"></div>
@@ -3086,18 +3090,21 @@ requestAnimationFrame(frame);
 </script>
 <script>
 /* ================================================================
-   試作追加: 実験モード（van Deemter実験 + 実験レポート）。
+   試作追加: オートマ（「何を見たいか」を選ぶと、条件をそろえた系列を
+   自動で走らせて、実験レポートまで出す）。
    既存の作業台には一切手を入れず、DOM経由でのみ連携する:
    条件の設定は既存のコントロールを操作し、注入は既存の注入ボタン、
    測定値の読み取りは既存の実測値テーブルから行う。
    シミュレーション中核のコードは無変更。
+   固定条件は本編の DEFAULTS と同じ（%B 27 / 25℃ / 流量 1.5 /
+   C18 / A・B・C / アイソクラティック / 強い吸着 0% / 注入 1.0×）。
+   系列の値は本編の実験プリセット（vd / temp / bpc）と同じ。
    ================================================================ */
 (function(){
 'use strict';
 function $(id){ return document.getElementById(id); }
-var FLOWS=[0.5,1.0,1.5,2.0];
-var NEED_POINTS=3;
-var state={ mode:'obs', flow:1.0, runs:[], busy:false, saved:null };
+var state={ mode:'obs', exp:null, running:false, stopFlag:false, seriesSeq:0,
+            prog:{}, results:{}, saved:null, savedSpeed:null, iv:null, lastReport:null };
 
 /* ---------- small DOM helpers (operate the existing controls) ---------- */
 function setSlider(id,v){
@@ -3132,14 +3139,13 @@ function applyControls(s){
   setSlider('rngGB0',s.GB0); setSlider('rngGB1',s.GB1); setSlider('rngGT',s.GT);
   segClick('#segGrad','data-g',s.grad);
   segClick('#segCol','data-c',s.col);
+  segClick('#segSpeed','data-s',s.speed);
   if(toggleIsOn('tglD')!==s.dOn) $('tglD').click();
   if(toggleIsOn('tglChan')!==s.chan) $('tglChan').click();
 }
-/* the experiment's fixed conditions: the standard conditions (DEFAULTS)
-   plus the chosen flow. Same fixed conditions / flow points as the
-   existing experiment preset "van Deemter実験". */
-function applyFixed(flow){
-  setSlider('rngB',27); setSlider('rngT',25); setSlider('rngF',flow);
+/* the shared fixed base: the standard conditions (DEFAULTS) */
+function applyBase(){
+  setSlider('rngB',27); setSlider('rngT',25); setSlider('rngF',1.5);
   setSlider('rngLoad',1); setSlider('rngStrong',0); setSlider('rngPH',7);
   setSlider('rngGB0',10); setSlider('rngGB1',85); setSlider('rngGT',5);
   segClick('#segGrad','data-g','iso');
@@ -3148,25 +3154,195 @@ function applyFixed(flow){
   if(toggleIsOn('tglChan')) $('tglChan').click();
 }
 
+/* ---------- reading the measured values ---------- */
+function num(id){
+  var el=$(id); if(!el) return NaN;
+  var v=parseFloat(el.textContent.replace(/,/g,''));
+  return isFinite(v)? v : NaN;
+}
+function meanOf(a){
+  var s=0,n=0;
+  a.forEach(function(v){ if(isFinite(v)){ s+=v; n++; } });
+  return n? s/n : NaN;
+}
+function collectCore(){
+  var N=[num('mx-A-N'),num('mx-B-N'),num('mx-C-N')];
+  var tR=[num('mx-A-tR'),num('mx-B-tR'),num('mx-C-tR')];
+  var tf=[num('mx-A-tf'),num('mx-B-tf'),num('mx-C-tf')];
+  var rsAB=num('pr-AB-r'), rsBC=num('pr-BC-r');
+  var rsMin=Math.min(isFinite(rsAB)?rsAB:Infinity, isFinite(rsBC)?rsBC:Infinity);
+  return { N:N, tR:tR, tf:tf, rsAB:rsAB, rsBC:rsBC,
+           meanN:meanOf(N), meanTf:meanOf(tf),
+           rsMin:isFinite(rsMin)? rsMin : NaN,
+           valid:N.filter(isFinite).length>=2 && isFinite(meanOf(N)) };
+}
+function fmtInt(v){ return Math.round(v).toLocaleString('ja-JP'); }
+function f2(v){ return isFinite(v)? v.toFixed(2) : '—'; }
+
+/* ---------- the experiments ---------- */
+var FIXED_COMMON=[['カラム','C18'],['化合物','A・B・C'],['溶出モード','アイソクラティック'],['注入量','1.0 ×']];
+var EXPS={
+  vd:{
+    title:'流量とピークの幅', varName:'流量', points:[0.5,1.0,1.5,2.0],
+    purpose:'流量を変えると、ピークの幅（段高さ H）がどう変わるかを調べます。H が小さいほど、ピークは細くなります。',
+    fixed:[['有機溶媒 %B','27 %'],['カラム温度','25 ℃'],['強い吸着が起こる確率','0 %']].concat(FIXED_COMMON),
+    movedText:'流量（0.5 / 1.0 / 1.5 / 2.0 mL/min の 4 点）',
+    pointLabel:function(v){ return '流量 '+v.toFixed(1)+' mL/min'; },
+    apply:function(v){ setSlider('rngF',v); },
+    collect:function(){ var d=collectCore(); d.H=150000/d.meanN; return d; },
+    headline:function(d){ return 'H = '+Math.round(d.H)+' µm'; },
+    columns:['流量（mL/min）','N（平均）','H（µm）'],
+    row:function(v,d){ return [v.toFixed(1), fmtInt(d.meanN), Math.round(d.H)]; },
+    findings:function(rows){
+      var out=[], i, best=rows[0];
+      for(i=1;i<rows.length;i++) if(rows[i].d.H<best.d.H) best=rows[i];
+      out.push('H がいちばん小さかった（ピークがいちばん細かった）のは、流量 '+best.v.toFixed(1)+
+               ' mL/min でした（H = '+Math.round(best.d.H)+' µm）。');
+      var dec=true, inc=true;
+      for(i=1;i<rows.length;i++){
+        var df=rows[i].d.H-rows[i-1].d.H, eps=rows[i-1].d.H*0.02;
+        if(df>=-eps) dec=false;
+        if(df<=eps) inc=false;
+      }
+      if(dec) out.push('測った範囲では、流量を上げるほど H は小さくなりました。');
+      else if(inc) out.push('測った範囲では、流量を上げるほど H は大きくなりました（ピークは幅広になりました）。');
+      else if(best.v!==rows[0].v && best.v!==rows[rows.length-1].v)
+        out.push('H は流量 '+best.v.toFixed(1)+' mL/min でいちばん小さく、それより遅くても速くても大きくなりました。');
+      else
+        out.push('流量 '+rows[0].v.toFixed(1)+' mL/min では H = '+Math.round(rows[0].d.H)+' µm、流量 '+
+                 rows[rows.length-1].v.toFixed(1)+' mL/min では H = '+Math.round(rows[rows.length-1].d.H)+' µm でした。');
+      out.push('流量を速くすると分析は早く終わりますが、ピークの細さとのバランスが大事です。');
+      return out;
+    },
+    draw:function(cv,rows){
+      drawVd(cv, rows.map(function(r){ return { flow:r.v, H:r.d.H }; }));
+    }
+  },
+  temp:{
+    title:'温度の効果', varName:'カラム温度', points:[25,40,55],
+    purpose:'カラムの温度を変えると、保持（ピークが出てくるまでの時間）とピークの幅がどう変わるかを調べます。',
+    fixed:[['有機溶媒 %B','27 %'],['流量','1.5 mL/min'],['強い吸着が起こる確率','0 %']].concat(FIXED_COMMON),
+    movedText:'カラム温度（25 / 40 / 55 ℃ の 3 点）',
+    pointLabel:function(v){ return '温度 '+v+' ℃'; },
+    apply:function(v){ setSlider('rngT',v); },
+    collect:function(){ return collectCore(); },
+    headline:function(d){ return 'C の tR = '+f2(d.tR[2])+' min'; },
+    columns:['温度（℃）','tR A（min）','tR B（min）','tR C（min）','N（平均）'],
+    row:function(v,d){ return [v, f2(d.tR[0]), f2(d.tR[1]), f2(d.tR[2]), fmtInt(d.meanN)]; },
+    findings:function(rows){
+      var out=[], f=rows[0], l=rows[rows.length-1];
+      var pc=(l.d.tR[2]-f.d.tR[2])/f.d.tR[2]*100;
+      out.push('温度を '+f.v+' ℃ から '+l.v+' ℃ に上げると、いちばん遅い化合物Cの保持時間は '+
+               f.d.tR[2].toFixed(2)+' min から '+l.d.tR[2].toFixed(2)+' min になりました（約 '+
+               Math.abs(Math.round(pc))+'% '+(pc<0?'短く':'長く')+'）。');
+      var dn=(l.d.meanN-f.d.meanN)/f.d.meanN;
+      if(dn>0.05) out.push('N（平均）は '+fmtInt(f.d.meanN)+' から '+fmtInt(l.d.meanN)+' へ増えました。温度を上げると、ピークは細くなる傾向です。');
+      else if(dn<-0.05) out.push('N（平均）は '+fmtInt(f.d.meanN)+' から '+fmtInt(l.d.meanN)+' へ減りました。');
+      else out.push('N（平均）は '+fmtInt(f.d.meanN)+' から '+fmtInt(l.d.meanN)+' で、ほぼ変わりませんでした。');
+      out.push('保持が短くなるぶん、1回の分析にかかる時間も短くなります。');
+      return out;
+    },
+    draw:function(cv,rows){
+      drawLines(cv,{ xLabel:'カラム温度（℃）', yLabel:'保持時間 tR（min）',
+        xs:rows.map(function(r){ return r.v; }),
+        series:[
+          { label:'化合物 A', color:cssv('--a'), ys:rows.map(function(r){ return r.d.tR[0]; }) },
+          { label:'化合物 B', color:cssv('--b'), ys:rows.map(function(r){ return r.d.tR[1]; }) },
+          { label:'化合物 C', color:cssv('--c'), ys:rows.map(function(r){ return r.d.tR[2]; }) }
+        ]});
+    }
+  },
+  bpc:{
+    title:'移動相 %B の効果', varName:'有機溶媒 %B', points:[20,27,40],
+    purpose:'有機溶媒 %B を変えると、保持と分離（Rs）がどう変わるかを調べます。',
+    fixed:[['カラム温度','25 ℃'],['流量','1.5 mL/min'],['強い吸着が起こる確率','0 %']].concat(FIXED_COMMON),
+    movedText:'有機溶媒 %B（20 / 27 / 40 % の 3 点）',
+    pointLabel:function(v){ return '%B '+v+' %'; },
+    apply:function(v){ setSlider('rngB',v); },
+    collect:function(){ return collectCore(); },
+    headline:function(d){ return 'Rs（小さい方）= '+f2(d.rsMin); },
+    columns:['%B（%）','tR A（min）','tR B（min）','tR C（min）','Rs A→B','Rs B→C'],
+    row:function(v,d){ return [v, f2(d.tR[0]), f2(d.tR[1]), f2(d.tR[2]), f2(d.rsAB), f2(d.rsBC)]; },
+    findings:function(rows){
+      var out=[], f=rows[0], l=rows[rows.length-1];
+      var ratio=f.d.tR[2]/l.d.tR[2];
+      out.push('有機溶媒 %B を '+f.v+'% から '+l.v+'% に上げると、化合物Cの保持時間は '+
+               f.d.tR[2].toFixed(2)+' min から '+l.d.tR[2].toFixed(2)+' min へ、約 '+ratio.toFixed(1)+' 分の1になりました。');
+      var worst=null;
+      rows.forEach(function(r){ if(isFinite(r.d.rsMin) && (!worst || r.d.rsMin<worst.d.rsMin)) worst=r; });
+      if(worst && worst.d.rsMin<1.5)
+        out.push('%B '+worst.v+'% では Rs が 1.5 を下回りました（A→B: '+f2(worst.d.rsAB)+' / B→C: '+f2(worst.d.rsBC)+
+                 '）。ピーク同士が近づきすぎて、分離が悪くなっています。');
+      else
+        out.push('測った範囲では、Rs はすべて 1.5 以上で、ベースライン分離が保たれました。');
+      out.push('%B は保持をいちばん大きく動かす条件です。速さと分離のバランスで選びます。');
+      return out;
+    },
+    draw:function(cv,rows){
+      drawLines(cv,{ xLabel:'有機溶媒 %B（%）', yLabel:'分離 Rs',
+        xs:rows.map(function(r){ return r.v; }),
+        series:[
+          { label:'Rs A→B', color:cssv('--accent'), ys:rows.map(function(r){ return r.d.rsAB; }) },
+          { label:'Rs B→C', color:cssv('--b'), ys:rows.map(function(r){ return r.d.rsBC; }) }
+        ],
+        hline:{ y:1.5, label:'ベースライン分離の目安 1.5' } });
+    }
+  },
+  deg:{
+    title:'カラムの劣化の影響', varName:'強い吸着が起こる確率', points:[0,2,4],
+    purpose:'カラムが劣化して強い吸着が起こりやすくなると、ピークの形（テーリング）がどう変わるかを調べます。Tf はピークの左右対称の度合いで、1.0 が対称です。',
+    fixed:[['有機溶媒 %B','27 %'],['カラム温度','25 ℃'],['流量','1.5 mL/min']].concat(FIXED_COMMON),
+    movedText:'強い吸着が起こる確率（0 / 2 / 4 % の 3 点）',
+    pointLabel:function(v){ return '確率 '+v+' %'; },
+    apply:function(v){ setSlider('rngStrong',v); },
+    collect:function(){ return collectCore(); },
+    headline:function(d){ return 'Tf（平均）= '+f2(d.meanTf); },
+    columns:['確率（%）','Tf A','Tf B','Tf C','N（平均）'],
+    row:function(v,d){ return [v, f2(d.tf[0]), f2(d.tf[1]), f2(d.tf[2]), fmtInt(d.meanN)]; },
+    findings:function(rows){
+      var out=[], f=rows[0], l=rows[rows.length-1];
+      out.push('強い吸着が起こる確率を '+f.v+'% から '+l.v+'% に上げると、Tf（平均）は '+
+               f.d.meanTf.toFixed(2)+' から '+l.d.meanTf.toFixed(2)+' になりました。');
+      if(l.d.meanTf-f.d.meanTf>0.1)
+        out.push('1.0 が左右対称なので、値が大きいほどピークの後ろが伸びた形（テーリング）です。強い吸着に捕まった分子だけ遅れて出てくるためです。');
+      else
+        out.push('Tf はあまり変わりませんでした。');
+      if(l.d.meanN<f.d.meanN*0.95)
+        out.push('N（平均）は '+fmtInt(f.d.meanN)+' から '+fmtInt(l.d.meanN)+' へ下がりました。ピークが太くなると、近くのピークと重なりやすくなります。');
+      else
+        out.push('N（平均）は '+fmtInt(f.d.meanN)+' から '+fmtInt(l.d.meanN)+' で、ほぼ変わりませんでした。');
+      return out;
+    },
+    draw:function(cv,rows){
+      drawLines(cv,{ xLabel:'強い吸着が起こる確率（%）', yLabel:'Tf（平均）',
+        xs:rows.map(function(r){ return r.v; }),
+        series:[ { label:'Tf（平均）', color:cssv('--accent'), ys:rows.map(function(r){ return r.d.meanTf; }) } ],
+        yMin:0.8,
+        hline:{ y:1.0, label:'左右対称 Tf = 1.0' } });
+    }
+  }
+};
+
 /* ---------- mode switch ---------- */
 var modeBtns=document.querySelectorAll('#xmModeSeg button');
 function setMode(m){
-  if(state.busy || m===state.mode) return;
+  if(state.running || m===state.mode) return;
   state.mode=m;
-  var exp=(m==='exp');
+  var auto=(m==='exp');
   for(var i=0;i<modeBtns.length;i++) modeBtns[i].classList.toggle('on', modeBtns[i].getAttribute('data-m')===m);
-  if(exp){
+  if(auto){
     state.saved=snapControls();
     $('xmPanel').style.display='';
+    $('xmSide').style.display='';
     $('zoneKnow').style.display='none';
     $('zoneCtrl').style.display='none';
-    $('xmModeNote').textContent='実験モード： 条件を固定して、流量だけを動かす実験です';
-    requestAnimationFrame(function(){ drawPlot($('xmVD')); });
+    $('xmModeNote').textContent='オートマ： 何を見たいか選ぶと、自動で実験してレポートまで出します';
   }else{
     $('xmPanel').style.display='none';
+    $('xmSide').style.display='none';
     $('zoneKnow').style.display='';
     $('zoneCtrl').style.display='';
-    $('xmModeNote').textContent='観察モード： カラムの中を眺めて、自由に条件を変える場所です';
+    $('xmModeNote').textContent='マニュアル： カラムの中を眺めて、条件を自由に変える場所です';
     if(state.saved){ applyControls(state.saved); state.saved=null; }
   }
 }
@@ -3174,134 +3350,144 @@ for(var mi=0;mi<modeBtns.length;mi++){
   modeBtns[mi].addEventListener('click',function(){ setMode(this.getAttribute('data-m')); });
 }
 
-/* ---------- flow selection ---------- */
-var flowBtns=document.querySelectorAll('#xmFlows button[data-f]');
-function runsAt(f){ return state.runs.filter(function(r){ return r.flow===f; }); }
-function renderFlowState(){
-  for(var i=0;i<flowBtns.length;i++){
-    var f=+flowBtns[i].getAttribute('data-f'), n=runsAt(f).length;
-    flowBtns[i].classList.toggle('on', f===state.flow);
-    var cnt=flowBtns[i].querySelector('.xm-cnt');
-    if(!cnt){ cnt=document.createElement('span'); cnt.className='xm-cnt'; flowBtns[i].appendChild(cnt); }
-    cnt.textContent=n? ('✓'+(n>1? n+'回':'')) : '';
+/* ---------- auto panel: selection, detail, progress ---------- */
+var expBtns=document.querySelectorAll('#xmExpList .xm-exp');
+function status(t){ $('xmStatus').textContent=t; }
+function renderCards(){
+  for(var i=0;i<expBtns.length;i++){
+    var key=expBtns[i].getAttribute('data-exp');
+    expBtns[i].classList.toggle('on', key===state.exp);
+    expBtns[i].disabled=state.running;
+    var st=expBtns[i].querySelector('.xm-exp-state');
+    if(state.running && key===state.exp) st.textContent='実験中…';
+    else if(state.lastReport && state.lastReport.key===key) st.textContent='レポートが出ました';
+    else st.textContent='';
   }
-  var rs=runsAt(state.flow), el=$('xmFlowState');
-  if(!rs.length){ el.textContent='流量 '+state.flow.toFixed(1)+' mL/min は、まだ測っていません。'; return; }
-  var hs=rs.map(function(r){ return r.H; });
-  var mn=Math.min.apply(null,hs), mx=Math.max.apply(null,hs);
-  el.textContent='流量 '+state.flow.toFixed(1)+' mL/min： '+rs.length+' 回のラン、H は '+
-    (rs.length===1? Math.round(mn)+' µm' : Math.round(mn)+'〜'+Math.round(mx)+' µm')+' でした。';
+  for(var j=0;j<modeBtns.length;j++) modeBtns[j].disabled=state.running;
 }
-for(var fi=0;fi<flowBtns.length;fi++){
-  flowBtns[fi].addEventListener('click',function(){
-    if(state.busy) return;
-    state.flow=+this.getAttribute('data-f');
-    renderFlowState();
-  });
+function renderDetail(){
+  var box=$('xmDetail'), e=EXPS[state.exp];
+  if(!e){ box.innerHTML='<p class="xm-empty">まだ実験を選んでいません。左の「何を見たいか」から選んでください。</p>'; return; }
+  var html='<h3 class="sec">'+e.title+'</h3><p class="xm-purpose">'+e.purpose+'</p>';
+  html+='<h3 class="sec">固定した条件（触れません）</h3><ul class="xm-fixed">';
+  e.fixed.forEach(function(f){ html+='<li><span>'+f[0]+'</span><b>'+f[1]+'</b><em>固定</em></li>'; });
+  html+='</ul><h3 class="sec">動かすのはこれだけ</h3><p class="xm-move">'+e.movedText+'</p>';
+  box.innerHTML=html;
+}
+function renderProg(){
+  var e=EXPS[state.exp], box=$('xmProgList');
+  if(!e){ box.innerHTML=''; return; }
+  box.innerHTML=e.points.map(function(v){
+    var p=state.prog[String(v)]||{ st:'wait' };
+    var mark=p.st==='done'?'✓': p.st==='run'?'…': p.st==='fail'?'×':'・';
+    var val=p.st==='done'? '　'+e.headline(p.d) : p.st==='run'? '　測定中…': p.st==='fail'? '　測れませんでした':'';
+    return '<div class="xm-prog-row'+(p.st==='run'?' run':'')+'"><span class="xm-prog-pt">'+
+           e.pointLabel(v)+'</span><span class="xm-prog-st">'+mark+val+'</span></div>';
+  }).join('');
+}
+function showProg(on){
+  $('xmProgWrap').style.display=on? '' : 'none';
+  $('xmStop').style.display=(on&&state.running)? '' : 'none';
 }
 
-/* ---------- running the experiment ---------- */
-function uiBusy(b){
-  $('xmRun').disabled=b;
-  $('xmStop').style.display=b? '' : 'none';
-  for(var i=0;i<flowBtns.length;i++) flowBtns[i].disabled=b;
-  for(var j=0;j<modeBtns.length;j++) modeBtns[j].disabled=b;
-  $('xmRun').textContent=b? '測定中…（分子の旅の終わりを待っています）' : '▶ この流量で注入する';
+/* ---------- running one point of the series ---------- */
+function runOne(e, v, sid, cb){
+  if(!$('btnPause').disabled) $('btnReset').click(); /* stop a run in progress */
+  applyBase(); e.apply(v);
+  segClick('#segSpeed','data-s','4');
+  $('btnRun').click();
+  var t0=Date.now();
+  state.iv=setInterval(function(){
+    if(sid!==state.seriesSeq){ clearInterval(state.iv); state.iv=null; return; }
+    var done=$('stOut').textContent.trim()==='940' && $('btnPause').disabled;
+    if(done){
+      clearInterval(state.iv); state.iv=null;
+      setTimeout(function(){ if(sid===state.seriesSeq) cb(e.collect()); },400);
+    }else if(Date.now()-t0>10*60*1000){
+      clearInterval(state.iv); state.iv=null;
+      cb(null);
+    }
+  },400);
+}
+
+/* ---------- running a whole series ---------- */
+function startExp(key){
+  if(state.running || state.mode!=='exp') return;
+  var e=EXPS[key]; if(!e) return;
+  state.exp=key; state.results={}; state.prog={};
+  e.points.forEach(function(v){ state.prog[String(v)]={ st:'wait' }; });
+  state.lastReport=null;
+  $('xmReportRow').style.display='none';
+  renderDetail(); renderProg(); showProg(true); renderCards();
+  runSeries();
+}
+function runSeries(){
+  var e=EXPS[state.exp], sid=++state.seriesSeq;
+  state.running=true; state.stopFlag=false;
+  state.savedSpeed=segState('#segSpeed');
+  renderCards(); showProg(true);
+  var idx=0;
+  function next(){
+    if(sid!==state.seriesSeq) return;
+    if(state.stopFlag){ finishSeries(true); return; }
+    if(idx>=e.points.length){ finishSeries(false); return; }
+    var v=e.points[idx]; idx++;
+    state.prog[String(v)]={ st:'run' }; renderProg();
+    status('「'+e.title+'」を実行中です（'+idx+' / '+e.points.length+' 件目： '+e.pointLabel(v)+'）。真ん中の画面で分子の旅を見ていてください。');
+    runOne(e, v, sid, function(d){
+      if(sid!==state.seriesSeq) return;
+      if(state.stopFlag){ finishSeries(true); return; }
+      if(d && d.valid){ state.results[String(v)]=d; state.prog[String(v)]={ st:'done', d:d }; }
+      else state.prog[String(v)]={ st:'fail' };
+      renderProg();
+      setTimeout(next,350);
+    });
+  }
+  next();
 }
 function restoreSpeed(){
   if(state.savedSpeed){ segClick('#segSpeed','data-s',state.savedSpeed); state.savedSpeed=null; }
 }
-function doRun(){
-  if(state.busy) return;
-  var flow=state.flow;
-  if(!$('btnPause').disabled) $('btnReset').click(); /* stop a run in progress */
-  applyFixed(flow);
-  state.savedSpeed=segState('#segSpeed');
-  segClick('#segSpeed','data-s','4');
-  state.busy=true; uiBusy(true);
-  $('xmFlowState').textContent='流量 '+flow.toFixed(1)+' mL/min を測定中です。';
-  $('xmStatus').textContent='流量 '+flow.toFixed(1)+' mL/min で注入しました。真ん中の画面で、分子が出口まで旅をするのを見ていてください。';
-  $('btnRun').click();
-  var t0=Date.now();
-  state.iv=setInterval(function(){
-    var done=$('stOut').textContent.trim()==='940' && $('btnPause').disabled;
-    if(done){
-      clearInterval(state.iv); state.iv=null;
-      setTimeout(function(){ finishRun(flow); },400);
-    }else if(Date.now()-t0>10*60*1000){
-      clearInterval(state.iv); state.iv=null;
-      restoreSpeed(); state.busy=false; uiBusy(false);
-      $('xmStatus').textContent='ランが終わりませんでした。もう一度注入してみてください。';
+function sortedRows(){
+  var e=EXPS[state.exp];
+  return e.points.filter(function(v){ return state.results[String(v)]; })
+                 .map(function(v){ return { v:v, d:state.results[String(v)] }; });
+}
+function finishSeries(stopped){
+  var e=EXPS[state.exp];
+  restoreSpeed();
+  state.running=false;
+  renderCards(); showProg(true);
+  $('xmStop').style.display='none';
+  var rows=sortedRows();
+  if(rows.length>=2){
+    state.lastReport={ key:state.exp, rows:rows, total:e.points.length };
+    $('xmReportRow').style.display='';
+    $('xmProgress').textContent='系列 '+e.points.length+' 点のうち '+rows.length+' 点が測れました。';
+    if(stopped){
+      status('実験をやめました。ここまでの '+rows.length+' 点でレポートが出せます。');
+    }else{
+      status('「'+e.title+'」が終わりました。レポートを開きます。');
+      openReport();
     }
-  },400);
+  }else{
+    $('xmReportRow').style.display='none';
+    status(stopped? '実験をやめました。' : 'うまく測れた点が '+rows.length+' 点しかなかったので、レポートは出せませんでした。もう一度選んでみてください。');
+  }
 }
 $('xmStop').addEventListener('click',function(){
-  if(!state.busy) return;
+  if(!state.running) return;
+  state.stopFlag=true;
   if(state.iv){ clearInterval(state.iv); state.iv=null; }
+  state.seriesSeq++; /* invalidate the in-flight point callback */
   $('btnReset').click(); /* the workbench's own reset: stops the run */
-  restoreSpeed(); state.busy=false; uiBusy(false);
-  renderFlowState();
-  $('xmStatus').textContent='測定をやめました。流量を選び直して、もう一度注入できます。';
+  finishSeries(true);
 });
-function finishRun(flow){
-  var Ns=[], ids=['A','B','C'];
-  for(var i=0;i<ids.length;i++){
-    var v=parseFloat($('mx-'+ids[i]+'-N').textContent.replace(/,/g,''));
-    if(isFinite(v)&&v>0) Ns.push(v);
-  }
-  restoreSpeed(); state.busy=false; uiBusy(false);
-  if(Ns.length<2){
-    $('xmStatus').textContent='N が測れませんでした。もう一度注入してみてください。';
-    return;
-  }
-  var meanN=0; for(var j=0;j<Ns.length;j++) meanN+=Ns[j]; meanN/=Ns.length;
-  var H=150000/meanN; /* same definition as the comparison screen: H = 150000 / mean N of A,B,C (µm) */
-  state.runs.push({ flow:flow, meanN:meanN, H:H });
-  renderRuns(); renderFlowState(); drawPlot($('xmVD')); updateProgress();
-  $('xmStatus').textContent='流量 '+flow.toFixed(1)+' mL/min のランが終わりました。段高さ H = '+Math.round(H)+' µm でした。';
+for(var ei=0;ei<expBtns.length;ei++){
+  expBtns[ei].addEventListener('click',function(){ startExp(this.getAttribute('data-exp')); });
 }
-$('xmRun').addEventListener('click',doRun);
 
-/* ---------- run list / progress ---------- */
-function fmtInt(v){ return Math.round(v).toLocaleString('ja-JP'); }
-function renderRuns(){
-  var box=$('xmRunList');
-  $('xmClear').style.display=state.runs.length? '' : 'none';
-  if(!state.runs.length){ box.innerHTML='<p class="xm-empty">まだランがありません。</p>'; return; }
-  var html='<table class="xm-runtable"><tr><th>ラン</th><th>流量（mL/min）</th><th>N（平均）</th><th>H（µm）</th></tr>';
-  for(var i=state.runs.length-1;i>=0;i--){
-    var r=state.runs[i];
-    html+='<tr><td>#'+(i+1)+'</td><td>'+r.flow.toFixed(1)+'</td><td>'+fmtInt(r.meanN)+'</td><td>'+Math.round(r.H)+'</td></tr>';
-  }
-  box.innerHTML=html+'</table>';
-}
-function distinctFlows(){
-  var seen={}, out=[];
-  state.runs.forEach(function(r){ if(!seen[r.flow]){ seen[r.flow]=1; out.push(r.flow); } });
-  return out.sort(function(a,b){ return a-b; });
-}
-function updateProgress(){
-  var n=distinctFlows().length, btn=$('xmReportBtn'), tx=$('xmProgress');
-  if(n>=NEED_POINTS){
-    btn.disabled=false;
-    btn.classList.add('primary');       /* once the report is ready, it is the one glowing action */
-    $('xmRun').classList.remove('primary');
-    tx.textContent='流量 '+n+' 点のランが揃いました。レポートが見られます。';
-  }else{
-    btn.disabled=true;
-    btn.classList.remove('primary');
-    $('xmRun').classList.add('primary');
-    tx.textContent='レポートは、流量'+NEED_POINTS+'点ぶんのランが揃うと見られます（いま '+n+' 点、あと '+(NEED_POINTS-n)+' 点）。';
-  }
-}
-$('xmClear').addEventListener('click',function(){
-  if(state.busy) return;
-  state.runs=[];
-  renderRuns(); renderFlowState(); drawPlot($('xmVD')); updateProgress();
-  $('xmStatus').textContent='記録を消しました。流量を選んで、最初から実験できます。';
-});
-
-/* ---------- van Deemter plot: the learner's own points only ---------- */
+/* ---------- charts ---------- */
 function prepCanvas(cv,hCss){
   var w=cv.clientWidth||560, dpr=window.devicePixelRatio||1;
   cv.width=Math.round(w*dpr); cv.height=Math.round(hCss*dpr); cv.style.height=hCss+'px';
@@ -3310,19 +3496,19 @@ function prepCanvas(cv,hCss){
   return { ctx:ctx, w:w, h:hCss };
 }
 function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-function drawPlot(cv){
+function drawVd(cv, pts){
   if(!cv || cv.clientWidth<50) return;
-  var f=prepCanvas(cv,216), ctx=f.ctx, W=f.w, H=f.h;
+  var f=prepCanvas(cv,240), ctx=f.ctx, W=f.w, H=f.h;
   var line=cssv('--line'), muted=cssv('--muted'), grid=cssv('--grid')||line,
       accent=cssv('--accent'), ink=cssv('--ink');
   var padL=48, padR=14, padT=12, padB=30, cw=W-padL-padR, ch=H-padT-padB;
-  var xMin=0.3, xMax=2.1, yMax=300, i;
-  state.runs.forEach(function(r){ yMax=Math.max(yMax, r.H*1.2); });
+  var xMin=0.3, xMax=2.1, yMax=300;
+  pts.forEach(function(p){ yMax=Math.max(yMax, p.H*1.2); });
   yMax=Math.ceil(yMax/100)*100;
   function X(v){ return padL+cw*(v-xMin)/(xMax-xMin); }
   function Y(v){ return padT+ch-(v/yMax)*ch; }
   ctx.strokeStyle=grid; ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.lineWidth=1;
-  FLOWS.forEach(function(v){
+  [0.5,1.0,1.5,2.0].forEach(function(v){
     ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),padT+ch); ctx.stroke();
     ctx.textAlign='center'; ctx.fillText(v.toFixed(1),X(v),padT+ch+16);
   });
@@ -3333,88 +3519,104 @@ function drawPlot(cv){
   ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
   ctx.fillStyle=muted; ctx.textAlign='center'; ctx.fillText('流量（mL/min）',padL+cw/2,H-2);
   ctx.save(); ctx.translate(13,padT+ch/2); ctx.rotate(-Math.PI/2); ctx.fillText('段高さ H（µm）',0,0); ctx.restore();
-  if(!state.runs.length){
-    ctx.fillStyle=muted; ctx.font='13px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('注入すると、ここに自分のランが1点ずつ貯まります',padL+cw/2,padT+ch/2);
-    return;
-  }
-  state.runs.forEach(function(r,i){
-    var px=X(r.flow), py=Y(r.H);
+  pts.forEach(function(p){
+    var px=X(p.flow), py=Y(p.H);
     ctx.beginPath(); ctx.arc(px,py,5,0,6.29);
     ctx.fillStyle=accent; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=1; ctx.stroke();
     ctx.fillStyle=muted; ctx.font='10px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('#'+(i+1),px,py-9);
+    ctx.fillText(p.flow.toFixed(1),px,py-9);
+  });
+}
+function drawLines(cv,cfg){
+  if(!cv || cv.clientWidth<50) return;
+  var f=prepCanvas(cv,240), ctx=f.ctx, W=f.w, H=f.h;
+  var line=cssv('--line'), muted=cssv('--muted'), grid=cssv('--grid')||line, ink=cssv('--ink');
+  var padL=48, padR=14, padT=26, padB=30, cw=W-padL-padR, ch=H-padT-padB;
+  var xs=cfg.xs, xMin=Math.min.apply(null,xs), xMax=Math.max.apply(null,xs);
+  var xPad=(xMax-xMin)*0.15||1; xMin-=xPad; xMax+=xPad;
+  var yMin=cfg.yMin!==undefined? cfg.yMin : 0, yMax=0;
+  cfg.series.forEach(function(s){ s.ys.forEach(function(y){ if(isFinite(y)) yMax=Math.max(yMax,y); }); });
+  if(cfg.hline) yMax=Math.max(yMax,cfg.hline.y);
+  var raw=yMax*1.15, step=Math.pow(10,Math.floor(Math.log10(raw||1)));
+  yMax=Math.ceil(raw/step)*step;
+  function X(v){ return padL+cw*(v-xMin)/(xMax-xMin); }
+  function Y(v){ return padT+ch-((v-yMin)/(yMax-yMin))*ch; }
+  ctx.strokeStyle=grid; ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.lineWidth=1;
+  xs.forEach(function(v){
+    ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),padT+ch); ctx.stroke();
+    ctx.textAlign='center'; ctx.fillText(String(v),X(v),padT+ch+16);
+  });
+  [yMin,(yMin+yMax)/2,yMax].forEach(function(gv){
+    ctx.beginPath(); ctx.moveTo(padL,Y(gv)); ctx.lineTo(padL+cw,Y(gv)); ctx.stroke();
+    ctx.textAlign='right'; ctx.fillText((Math.round(gv*100)/100)+'',padL-5,Y(gv)+4);
+  });
+  ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
+  ctx.fillStyle=muted; ctx.textAlign='center'; ctx.fillText(cfg.xLabel,padL+cw/2,H-2);
+  ctx.save(); ctx.translate(13,padT+ch/2); ctx.rotate(-Math.PI/2); ctx.fillText(cfg.yLabel,0,0); ctx.restore();
+  if(cfg.hline){
+    ctx.strokeStyle=muted; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(padL,Y(cfg.hline.y)); ctx.lineTo(padL+cw,Y(cfg.hline.y)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=muted; ctx.textAlign='right'; ctx.fillText(cfg.hline.label,padL+cw,Y(cfg.hline.y)-5);
+  }
+  cfg.series.forEach(function(s,si){
+    ctx.strokeStyle=s.color; ctx.fillStyle=s.color; ctx.lineWidth=2;
+    ctx.beginPath();
+    var started=false;
+    xs.forEach(function(x,i){
+      var y=s.ys[i]; if(!isFinite(y)){ started=false; return; }
+      if(!started){ ctx.moveTo(X(x),Y(y)); started=true; } else ctx.lineTo(X(x),Y(y));
+    });
+    ctx.stroke();
+    xs.forEach(function(x,i){
+      var y=s.ys[i]; if(!isFinite(y)) return;
+      ctx.beginPath(); ctx.arc(X(x),Y(y),4.5,0,6.29); ctx.fill();
+      ctx.strokeStyle=ink; ctx.lineWidth=1; ctx.stroke();
+    });
+    ctx.font='11px sans-serif'; ctx.textAlign='left';
+    ctx.fillText('― '+s.label, padL+8+si*110, 14);
   });
 }
 
 /* ---------- experiment report ---------- */
-function aggregate(){
-  var by={};
-  state.runs.forEach(function(r){ (by[r.flow]=by[r.flow]||[]).push(r); });
-  return Object.keys(by).map(function(k){ return +k; }).sort(function(a,b){ return a-b; }).map(function(f){
-    var rs=by[f], meanN=0, i;
-    for(i=0;i<rs.length;i++) meanN+=rs[i].meanN; meanN/=rs.length;
-    var hs=rs.map(function(r){ return r.H; });
-    return { flow:f, n:rs.length, meanN:meanN, H:150000/meanN,
-             hMin:Math.min.apply(null,hs), hMax:Math.max.apply(null,hs) };
-  });
-}
-function findings(agg){
-  var out=[], i;
-  var best=agg[0];
-  for(i=1;i<agg.length;i++) if(agg[i].H<best.H) best=agg[i];
-  out.push('H がいちばん小さかった（ピークがいちばん細かった）のは、流量 '+best.flow.toFixed(1)+
-           ' mL/min でした（H = '+Math.round(best.H)+' µm）。');
-  var dec=true, inc=true;
-  for(i=1;i<agg.length;i++){
-    var d=agg[i].H-agg[i-1].H, eps=agg[i-1].H*0.02;
-    if(d>=-eps) dec=false;
-    if(d<=eps) inc=false;
-  }
-  if(dec) out.push('測った範囲では、流量を上げるほど H は小さくなりました。');
-  else if(inc) out.push('測った範囲では、流量を上げるほど H は大きくなりました（ピークは幅広になりました）。');
-  else if(best.flow!==agg[0].flow && best.flow!==agg[agg.length-1].flow)
-    out.push('H は流量 '+best.flow.toFixed(1)+' mL/min でいちばん小さく、それより遅くても速くても大きくなりました。');
-  else
-    out.push('流量 '+agg[0].flow.toFixed(1)+' mL/min では H = '+Math.round(agg[0].H)+' µm、流量 '+
-             agg[agg.length-1].flow.toFixed(1)+' mL/min では H = '+Math.round(agg[agg.length-1].H)+' µm でした。');
-  var spread=null;
-  agg.forEach(function(a){ if(a.n>=2 && (!spread || (a.hMax-a.hMin)>(spread.hMax-spread.hMin))) spread=a; });
-  if(spread) out.push('流量 '+spread.flow.toFixed(1)+' mL/min では '+spread.n+' 回走らせて、H は '+
-    Math.round(spread.hMin)+'〜'+Math.round(spread.hMax)+' µm の範囲でした。同じ条件でも、毎回少し違う答えが返ってきます。');
-  return out;
-}
 function openReport(){
-  var agg=aggregate(); if(agg.length<NEED_POINTS) return;
+  var lr=state.lastReport; if(!lr) return;
+  var e=EXPS[lr.key]; if(!e) return;
   var d=new Date();
   var dateStr=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
-  var html='<p class="xm-date">'+dateStr+' ／ ラン '+state.runs.length+' 件</p>';
-  html+='<h4>目的</h4><p>流量を変えると、ピークの幅（段高さ H）がどう変わるかを調べる。</p>';
-  html+='<h4>条件</h4><p>固定したもの：</p><ul class="xm-cond">'
-      +'<li>有機溶媒 %B 27 %</li><li>カラム温度 25 ℃</li><li>カラム C18</li>'
-      +'<li>化合物 A・B・C</li><li>溶出モード アイソクラティック</li>'
-      +'<li>強い吸着が起こる確率 0 %</li><li>注入量 1.0 ×</li></ul>'
-      +'<p>動かしたもの： 流量（'+agg.map(function(a){ return a.flow.toFixed(1); }).join(' / ')+' mL/min の '+agg.length+' 点）</p>';
-  html+='<h4>結果</h4><table><tr><th>流量（mL/min）</th><th>ランの数</th><th>N（平均）</th><th>H（µm）</th></tr>';
-  agg.forEach(function(a){
-    html+='<tr><td>'+a.flow.toFixed(1)+'</td><td>'+a.n+'</td><td>'+fmtInt(a.meanN)+'</td><td>'+Math.round(a.H)+'</td></tr>';
+  $('xmRepTitle').textContent='実験レポート： '+e.title;
+  var html='<p class="xm-date">'+dateStr+' ／ 系列 '+lr.total+' 点のうち '+lr.rows.length+' 点を測定</p>';
+  html+='<h4>目的</h4><p>'+e.purpose+'</p>';
+  html+='<h4>条件</h4><p>固定したもの：</p><ul class="xm-cond">';
+  e.fixed.forEach(function(f){ html+='<li>'+f[0]+' '+f[1]+'</li>'; });
+  html+='</ul><p>動かしたもの： '+e.movedText+'</p>';
+  html+='<h4>結果</h4><table><tr>';
+  e.columns.forEach(function(c){ html+='<th>'+c+'</th>'; });
+  html+='</tr>';
+  lr.rows.forEach(function(r){
+    html+='<tr>';
+    e.row(r.v,r.d).forEach(function(cell){ html+='<td>'+cell+'</td>'; });
+    html+='</tr>';
   });
-  html+='</table><canvas id="xmRepVD" height="240"></canvas>';
+  html+='</table><canvas id="xmRepChart" height="240"></canvas>';
   html+='<h4>分かったこと</h4>';
-  findings(agg).forEach(function(t){ html+='<p>'+t+'</p>'; });
+  e.findings(lr.rows).forEach(function(t){ html+='<p>'+t+'</p>'; });
   $('xmRepBody').innerHTML=html;
   $('xmOverlay').style.display='flex';
-  requestAnimationFrame(function(){ drawPlot($('xmRepVD')); });
+  requestAnimationFrame(function(){ e.draw($('xmRepChart'), lr.rows); });
 }
 $('xmReportBtn').addEventListener('click',openReport);
 $('xmRepClose').addEventListener('click',function(){ $('xmOverlay').style.display='none'; });
 $('xmOverlay').addEventListener('click',function(e){ if(e.target===this) this.style.display='none'; });
 
 window.addEventListener('resize',function(){
-  if(state.mode==='exp'){ drawPlot($('xmVD')); if($('xmOverlay').style.display!=='none') drawPlot($('xmRepVD')); }
+  if(state.lastReport && $('xmOverlay').style.display!=='none'){
+    var e=EXPS[state.lastReport.key];
+    if(e) e.draw($('xmRepChart'), state.lastReport.rows);
+  }
 });
 
-renderRuns(); renderFlowState(); updateProgress();
+renderCards();
 })();
 </script>
 
