@@ -532,6 +532,7 @@
   #xmPop .xm-pop-head{ font-weight:800; margin-bottom:2px; }
   #xmPop .xm-pop-term{ font-weight:400; font-size:.78rem; color:var(--muted); }
   #xmPop p{ margin:0; }
+  #xmPop .xm-pop-see{ margin-top:7px; }
   /* --- report overlay --- */
   #xmOverlay{ position:fixed; inset:0; background:rgba(8,12,14,.55); z-index:80;
     align-items:flex-start; justify-content:center; overflow-y:auto; padding:26px 12px; }
@@ -1364,9 +1365,9 @@
       <div class="xm-modebar">
         <span class="xm-modelabel">自由に実験？ おまかせ実験？</span>
         <span class="seg xm-seg" id="xmModeSeg" role="group" aria-label="モード切替">
-          <button type="button" data-m="obs" class="on">自由に実験</button><button type="button" data-m="exp">おまかせ実験</button>
+          <button type="button" data-m="obs">自由に実験</button><button type="button" data-m="exp" class="on">おまかせ実験</button>
         </span>
-        <span class="xm-modenote" id="xmModeNote">自由に実験： カラムの中を眺めて、条件を自由に変える場所です</span>
+        <span class="xm-modenote" id="xmModeNote">おまかせ実験： 知りたい実験を選ぶと、条件をそろえて実験できます（注入は自分で押します）</span>
       </div>
 
 <main>
@@ -3260,10 +3261,12 @@ function f2(v){ return isFinite(v)? v.toFixed(2) : '—'; }
    1行の意味」が出る）。意味は現象の言葉で書く。
    ================================================================ */
 var GLOSS={
-  H:{ term:'理論段高さ（H）', plain:'1段の厚さ', match:['理論段高さ'],
-      meaning:'カラムの中を薄い段の積み重ねと見たときの、1段の厚さです。薄いほど同じカラムに段がたくさん入るので、ピークは細く鋭くなります。実際の段が見えるわけではなく、測れたピークの幅から逆算した値です。' },
-  N:{ term:'理論段数（N）', plain:'段の数', match:['理論段数'],
-      meaning:'カラムの中にその段が何段分入っているか、という数です。多いほどピークは細くなり、近いピーク同士も離れて見えます。ピークの出てくる時間と幅から逆算します。' },
+  H:{ term:'理論段高さ（H）', plain:'1段の厚さ', match:['理論段高さ'], see:'dan',
+      meaning:'仕分け1回ぶんにあたるカラムの長さ。短いほど同じカラムに段がたくさん入って、よく分かれる。測れたピークの幅から逆算した値。' },
+  N:{ term:'理論段数（N）', plain:'段の数', match:['理論段数'], see:'dan',
+      meaning:'カラム全体で仕分けが何回ぶん起きたか、という数。多いほど差が積み重なって、ピークは細く、近いピークとも離れて見える。ピークの出てくる時間と幅から逆算する。' },
+  dan:{ term:'段', plain:'仕分け1回ぶん', match:[],
+      meaning:'カラムの中の『仕分け1回ぶん』の長さの単位。分子はカラムを進むあいだ、ビーズにくっついたり離れたりを何度も繰り返す。くっつきやすさが少し違うと、その1回ごとに進み具合にほんの少し差がつく。差は小さいけれど、何百回と積み重なると、やがて別のピークに分かれる。その『仕分け1回ぶん』が1段。実際に仕切りがあるわけではなく、カラム全体で仕分けが何回ぶん起きたかを数えるための物差し。' },
   tR:{ term:'保持時間（tR）', plain:'出てくるまでの時間', match:['保持時間'],
       meaning:'注入してから、その化合物のピークが一番高くなるまでの時間です。カラムに長く捕まるほど遅くなります。' },
   k:{ term:'保持係数（k）', plain:'足止めの強さ', match:['保持係数'],
@@ -3342,9 +3345,10 @@ function annotate(root){
 function showPop(el){
   var g=GLOSS[el.getAttribute('data-t')]; if(!g) return;
   var pop=$('xmPop'); if(!pop) return;
-  pop.innerHTML='<div class="xm-pop-head">'+g.plain+' <span class="xm-pop-term">（'+g.term+'）</span></div><p>'+g.meaning+'</p>';
-  pop.style.display='block';
   var r=el.getBoundingClientRect();
+  pop.innerHTML='<div class="xm-pop-head">'+g.plain+' <span class="xm-pop-term">（'+g.term+'）</span></div><p>'+g.meaning+'</p>'
+    +(g.see? '<p class="xm-pop-see"><span class="xm-term" data-t="'+g.see+'">そもそも「段」とは？</span></p>' : '');
+  pop.style.display='block';
   var x=Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth-pop.offsetWidth-8));
   var y=r.top-pop.offsetHeight-6;
   if(y<8) y=r.bottom+6;
@@ -4071,6 +4075,15 @@ annotate($('xmSide'));
 annotate($('zoneKnow'));
 annotate($('zoneCtrl'));
 annotate($('zoneView'));
+/* おまかせ実験をメインにする: 初期状態は「おまかせ実験」の選ぶ画面。
+   プロローグの出口（#toMainBtn = 本編へ進む）も、同じ選ぶ画面に着地させる。
+   「自由に実験」は切替の先に残す。 */
+var toMainBtnEl=document.getElementById('toMainBtn');
+if(toMainBtnEl) toMainBtnEl.addEventListener('click',function(){
+  if(state.mode!=='exp') setMode('exp');
+  else if(!state.session) setView('select');
+});
+setMode('exp');
 })();
 </script>
 
