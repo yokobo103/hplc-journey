@@ -1434,27 +1434,8 @@
 
       <!-- ================= 左：知る場所 ================= -->
       <section class="zone" id="zoneKnow" aria-label="知る場所">
-        <div class="zone-head"><span class="zt">知る</span><span class="zn">プリセット・結果・実験ノート・実測値はこちら</span></div>
+        <div class="zone-head"><span class="zt">知る</span><span class="zn">最新の結果はこちら</span></div>
         <div class="zone-body">
-          <details class="nb-drawer" id="presetDrawer">
-            <summary>学び別プリセット<span class="nb-note">知りたいことから条件をセットします</span></summary>
-            <div class="preset"><div class="pt"><b>分離を詰める</b></div><button class="btn small" data-preset="separation">セットする</button></div>
-            <div class="live-note" id="presetPoint" style="display:none"></div>
-          </details>
-
-          <h3 class="sec">結果</h3>
-          <div class="cmp-diff" id="diffLine" style="display:none"></div>
-          <div class="cmp-result" id="resultLine" style="display:none"></div>
-          <div class="cmp-pin"><span class="pinstate" id="pinState"></span><button class="pinbtn" id="btnPin" style="display:none">この形を覚える</button></div>
-
-          <details class="nb-drawer" id="nbDrawer">
-            <summary>実験ノートと比較<span class="nb-note">完走するたびに自動で1件残ります（最大20件）</span><span class="nb-count" id="nbCount"></span></summary>
-            <div class="small" id="noteEmpty">まだ記録がありません。</div>
-            <div id="noteList"></div>
-            <div class="cmp-open-row"><button class="btn" id="btnCompare" disabled>選んだランを比べる</button><span class="small" id="cmpSelInfo"></span></div>
-            <div class="cmp-pin"><button class="pinbtn" id="btnNbClear" style="display:none">記録を全部消す</button></div>
-          </details>
-
           <h3 class="sec">ライブ状態</h3>
           <div class="strip">
             <span>経過 <b id="stTime">0.00</b> min</span>
@@ -1467,10 +1448,6 @@
           </div>
           <div class="live-note" id="liveLine">まだ注入していません。注入すると、出口の集計からピークが育ちます。</div>
 
-          <h3 class="sec">実測値（溶出した分子の集計から）</h3>
-          <div id="metrics"></div>
-          <div class="pairs" id="pairs" style="margin-top:6px"></div>
-
           <h3 class="sec">注目分子（化合物Bの1個）</h3>
           <div class="track">
             <span>状態 <b id="trState">未注入</b></span>
@@ -1479,11 +1456,20 @@
             <span>進んだ距離 <b id="trProg">0</b> %</span>
           </div>
 
-          <h3 class="sec">用語の説明</h3>
+          <h3 class="sec">最新の結果（実測値）</h3>
+          <div class="cmp-diff" id="diffLine" style="display:none"></div>
+          <div class="cmp-result" id="resultLine" style="display:none"></div>
+          <div id="metrics"></div>
+          <div class="pairs" id="pairs" style="margin-top:6px"></div>
+          <div class="cmp-pin"><span class="pinstate" id="pinState"></span><button class="pinbtn" id="btnPin" style="display:none">この形を覚える</button></div>
           <div class="explain" id="explainBox">実測値の項目名（t<sub>0</sub>・tR・k・N・Tf・α・Rs）をタップすると、「分子の言葉で言うと」を表示します。</div>
 
-          <h3 class="sec">凡例</h3>
-          <div class="legend" id="legend"></div>
+          <div class="cmp-open-row"><button class="btn" id="btnCompare">比べる</button><span class="small" id="cmpSelInfo"></span></div>
+
+          <details class="nb-drawer" id="legendDrawer">
+            <summary>凡例</summary>
+            <div class="legend" id="legend"></div>
+          </details>
 
         </div>
       </section>
@@ -1561,6 +1547,11 @@
               <button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button>
             </span>
           </div>
+          <details class="nb-drawer" id="presetDrawer">
+            <summary>学び別プリセット<span class="nb-note">知りたいことから条件をセットします</span></summary>
+            <div class="preset"><div class="pt"><b>分離を詰める</b></div><button class="btn small" data-preset="separation">セットする</button></div>
+            <div class="live-note" id="presetPoint" style="display:none"></div>
+          </details>
           <div class="toolgroup" id="grpB">
             <div class="gname">移動相</div>
             <div class="ctl">
@@ -1655,7 +1646,7 @@
     <div id="xmPop" style="display:none" role="dialog" aria-label="用語の解説"></div>
 
 
-    <!-- ================= 比較確認画面（開く場所は実験ノートのボタンで固定） ================= -->
+    <!-- ================= 比較確認画面（開く場所は「知る」の比べるボタンで固定） ================= -->
     <div id="cmpOverlay" style="display:none">
       <div class="cmp-panel" role="dialog" aria-label="比較確認画面">
         <div class="cmp-head">
@@ -1663,21 +1654,33 @@
           <span class="chips" id="cmpChips"></span>
           <button class="btn small" id="btnCmpClose">← もどる</button>
         </div>
+        <div id="cmpPickList"></div>
+        <div class="small" id="cmpPickInfo"></div>
+        <div id="cmpBody">
         <h4>重ねたクロマトグラム <span class="hn">色は上のチップと対応しています</span></h4>
         <canvas id="cvCmp"></canvas>
         <h4>条件 <span class="hn">色がついたセル = 左端のランと違う条件（変えたのはここ）</span></h4>
         <div class="tscroll" id="cmpCondTable"></div>
         <h4>実測値</h4>
         <div class="tscroll" id="cmpMetrics"></div>
-        <h4>van Deemter プロット <span class="hn">自分の完走ランだけが点になります</span></h4>
-        <canvas id="cvVD"></canvas>
-        <div class="small">流量以外が同じ条件のラン同士だけが線でつながります。段高さ H = カラム長 150 mm ÷ N（化合物A・B・Cの実測Nの平均）です。</div>
+        </div>
       </div>
     </div>
       </div><!-- /.wb-app -->
     </section>
 
     <div class="wrap">
+      <details class="nb-drawer" id="nbArchive">
+        <summary>実験ノート<span class="nb-note">完走するたびに自動で1件残ります（最大20件）</span><span class="nb-count" id="nbCount"></span></summary>
+        <div class="small" id="noteEmpty">まだ記録がありません。</div>
+        <div id="noteList"></div>
+        <div class="cmp-pin"><button class="pinbtn" id="btnNbClear" style="display:none">記録を全部消す</button></div>
+      </details>
+      <details class="nb-drawer" id="vdDrawer">
+        <summary>van Deemter プロット<span class="nb-note">自分の完走ランだけが点になります</span></summary>
+        <canvas id="cvVD"></canvas>
+        <div class="small">流量以外が同じ条件のラン同士だけが線でつながります。段高さ H = カラム長 150 mm ÷ N（化合物A・B・Cの実測Nの平均）です。</div>
+      </details>
       <details class="premise">
         <summary>シミュレーションの前提</summary>
         <div class="pin">各分子は移動相では流れに乗り、ビーズに近づいたとき確率で吸着（確率は化合物の疎水性と%Bで変化）、吸着中は確率で脱着（温度と%Bで変化）します。強い吸着（吸着のたびに確率で起きる、長く留まる吸着）・吸着点の容量・縦方向拡散・有限の吸着/脱着速度も確率過程として入っています。1回の実行で 保持しないマーカー40個＋各化合物300個（化合物Dを入れた場合は+300個）を注入します。ピークの位置・幅・分離はすべて、この確率の集計（実測）から出てきます。</div>
@@ -2273,6 +2276,7 @@ function addNotebookEntry(snap){
     if(oi>=0) cmpOrder.splice(oi,1);
   }
   renderNotebook();
+  if(cmpOpen) renderCompare();
   return e;
 }
 function entryByNo(no){ for(var i=0;i<notebook.length;i++) if(notebook[i].no===no) return notebook[i]; return null; }
@@ -2286,27 +2290,47 @@ function renderNotebook(){
     html+='<div class="nb-entry'+(sel?' sel':'')+'">'
       +'<div class="nb-head"><span class="nb-no">#'+e.no+'</span>'
       +(sel?'<span class="nb-dot" style="background:var('+CMP_VARS[oi]+')"></span>':'')
-      +'<label class="nb-check"><input type="checkbox" data-nb="'+e.no+'"'+(sel?' checked':'')+'> 比べる</label></div>'
+      +'</div>'
       +'<div class="nb-cond">'+condLine(e.settings)+'</div>'
       +'<div class="nb-res" title="'+e.line+'">'+e.line+'</div></div>';
   }
   list.innerHTML=html;
   var btn=document.getElementById('btnCompare');
-  btn.disabled=cmpOrder.length<2;
-  btn.textContent=cmpOrder.length?('選んだランを比べる（'+cmpOrder.length+'件）'):'選んだランを比べる';
+  btn.textContent=cmpOrder.length?('比べる（'+cmpOrder.length+'件選択中）'):'比べる';
   document.getElementById('btnNbClear').style.display=notebook.length?'':'none';
   document.getElementById('cmpSelInfo').textContent=
-    cmpOrder.length>=2?'上のボタンで重ねて見られます':(notebook.length?'比べたいランにチェック（2件以上・最大5件）':'');
+    cmpOrder.length>=2?(cmpOrder.length+'件選択中です'):(cmpOrder.length===1?'1件選択中です。あと1件以上で比べられます':(notebook.length?'比べたいランは「比べる」の中で選びます':''));
+  var vd=document.getElementById('vdDrawer');
+  if(vd&&vd.open) drawVD();
 }
-document.getElementById('noteList').addEventListener('change',function(ev){
+function renderPicker(){
+  var list=document.getElementById('cmpPickList'); if(!list) return;
+  var info=document.getElementById('cmpPickInfo');
+  if(info) info.textContent=cmpOrder.length===1?'1件選択中です。あと1件以上で比べられます':'比べたいランにチェック（2件以上・最大5件）';
+  if(!notebook.length){ list.innerHTML='<div class="small">まだ記録がありません。完走すると、ここにランが並びます。</div>'; return; }
+  var html='';
+  for(var i=notebook.length-1;i>=0;i--){
+    var e=notebook[i], oi=cmpOrder.indexOf(e.no), sel=oi>=0;
+    html+='<div class="nb-entry'+(sel?' sel':'')+'">'
+      +'<div class="nb-head"><span class="nb-no">#'+e.no+'</span>'
+      +(sel?'<span class="nb-dot" style="background:var('+CMP_VARS[oi]+')"></span>':'')
+      +'<label class="nb-check"><input type="checkbox" data-nb="'+e.no+'"'+(sel?' checked':'')+'> 比べる</label></div>'
+      +'<div class="nb-cond">'+condLine(e.settings)+'</div>'
+      +'<div class="nb-res" title="'+e.line+'">'+e.line+'</div></div>';
+  }
+  list.innerHTML=html;
+}
+document.getElementById('cmpPickList').addEventListener('change',function(ev){
   var t=ev.target; if(!t||!t.getAttribute) return;
   var no=+t.getAttribute('data-nb'); if(!no) return;
   var oi=cmpOrder.indexOf(no);
-  if(t.checked){ if(oi<0){ if(cmpOrder.length>=5){ t.checked=false; document.getElementById('cmpSelInfo').textContent='比べられるのは最大5件までです'; return; } cmpOrder.push(no); } }
+  if(t.checked){ if(oi<0){ if(cmpOrder.length>=5){ t.checked=false; document.getElementById('cmpPickInfo').textContent='比べられるのは最大5件までです'; return; } cmpOrder.push(no); } }
   else if(oi>=0) cmpOrder.splice(oi,1);
   renderNotebook();
+  renderCompare();
 });
 document.getElementById('btnNbClear').addEventListener('click',function(){
+  if(!window.confirm('実験ノートの記録を全部消します。よろしいですか？')) return;
   notebook=[]; cmpOrder=[]; nbSeq=0;
   if(cmpOpen) closeCompare();
   renderNotebook();
@@ -2315,7 +2339,6 @@ document.getElementById('btnNbClear').addEventListener('click',function(){
 /* ---------- comparison screen ---------- */
 function selEntries(){ return cmpOrder.map(entryByNo).filter(Boolean); }
 function openCompare(){
-  if(cmpOrder.length<2) return;
   cmpOpen=true;
   document.getElementById('cmpOverlay').style.display='';
   renderCompare();
@@ -2328,10 +2351,16 @@ document.getElementById('btnCompare').addEventListener('click',openCompare);
 document.getElementById('btnCmpClose').addEventListener('click',closeCompare);
 document.getElementById('cmpOverlay').addEventListener('click',function(ev){ if(ev.target===this) closeCompare(); });
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&cmpOpen) closeCompare(); });
-window.addEventListener('resize',function(){ if(cmpOpen) renderCompare(); });
-if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if(cmpOpen) renderCompare(); }); }
+window.addEventListener('resize',function(){ if(cmpOpen) renderCompare(); var vd=document.getElementById('vdDrawer'); if(vd&&vd.open) drawVD(); });
+if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if(cmpOpen) renderCompare(); var vd=document.getElementById('vdDrawer'); if(vd&&vd.open) drawVD(); }); }
+var vdDrawerEl=document.getElementById('vdDrawer');
+if(vdDrawerEl) vdDrawerEl.addEventListener('toggle',function(){ if(vdDrawerEl.open) drawVD(); });
 function renderCompare(){
-  var es=selEntries(); if(es.length<2){ closeCompare(); return; }
+  renderPicker();
+  var es=selEntries();
+  var body=document.getElementById('cmpBody');
+  if(es.length<2){ if(body) body.style.display='none'; document.getElementById('cmpChips').innerHTML=''; return; }
+  if(body) body.style.display='';
   var chips='';
   es.forEach(function(e,i){
     chips+='<span class="cmp-chip"><span class="nb-dot" style="background:var('+CMP_VARS[i]+')"></span>#'+e.no+' '+condLine(e.settings)+'</span>';
@@ -2339,7 +2368,6 @@ function renderCompare(){
   document.getElementById('cmpChips').innerHTML=chips;
   buildCmpTables(es);
   drawCmpChart(es);
-  drawVD();
 }
 function buildCmpTables(es){
   var rows=[
@@ -2482,11 +2510,11 @@ function drawVD(){
 /* ---------- experiment presets: fix everything, move one variable ---------- */
 var EXP_PRESETS={
   vd:  { variable:'F', values:[0.1,0.2,0.5,1.0,2.0], need:['flow'], baseMod:{},
-         done:'van Deemter実験が終わりました。流量だけが違う5件が実験ノートに残りました。下の「選んだランを比べる（5件）」を開くと、いちばん下のプロットで自分の点が谷を作るか見られます。' },
+         done:'van Deemter実験が終わりました。流量だけが違う5件が実験ノートに残りました。ページ下部の「van Deemter プロット」を開くと、自分の点が谷を作るか見られます。' },
   temp:{ variable:'T', values:[25,40,55], need:['temp'], baseMod:{},
-         done:'温度実験が終わりました。温度だけが違う3件が実験ノートに残りました。「選んだランを比べる」で開くと、条件の表で色がつくのは温度の行だけのはずです。' },
+         done:'温度実験が終わりました。温度だけが違う3件が実験ノートに残りました。「自由に実験」の「比べる」で開くと、条件の表で色がつくのは温度の行だけのはずです。' },
   bpc: { variable:'B', values:[20,27,40], need:[], baseMod:{ grad:false },
-         done:'%B実験が終わりました。%Bだけが違う3件が実験ノートに残りました。「選んだランを比べる」で、ピーク全体が前へ寄る様子を重ねて見てください。' }
+         done:'%B実験が終わりました。%Bだけが違う3件が実験ノートに残りました。「自由に実験」の「比べる」で、ピーク全体が前へ寄る様子を重ねて見てください。' }
 };
 var expBusy=false;
 function runExpPreset(key){
@@ -2557,7 +2585,7 @@ function buildMetrics(){
     '<td id="mx-'+id+'-apex">—</td><td id="mx-'+id+'-tf">—</td><td id="mx-'+id+'-ads">—</td></tr>';
   }).join('');
   metricsEl.innerHTML=head+rows+'</table>'+
-    '<div class="small" style="margin-top:2px">正式名と性質は凡例に。「吸着回数」は溶出済み分子の平均です。</div>';
+    '<div class="small" style="margin-top:2px">正式名と性質は、この下の「凡例」に。「吸着回数」は溶出済み分子の平均です。</div>';
 }
 var pairsEl=document.getElementById('pairs');
 pairsEl.innerHTML=[['A','B'],['B','C']].map(function(pr){
@@ -2651,7 +2679,7 @@ function updateUi(force){
   var ll=document.getElementById('liveLine');
   if(finished){
     var aaA=avgAds('A'), aaB=avgAds('B'), aaC=avgAds('C');
-    ll.innerHTML='全員溶出しました。平均吸着回数は A <b>'+(aaA===null?'—':Math.round(aaA))+'</b> 回 / B <b>'+(aaB===null?'—':Math.round(aaB))+'</b> 回 / C <b>'+(aaC===null?'—':Math.round(aaC))+'</b> 回。この「回数の差」が保持の差、その「ばらつき」がピーク幅です。条件を変えてもう一度注入してみてください。';
+    ll.innerHTML='全員溶出しました。平均吸着回数は A <b>'+(aaA===null?'—':Math.round(aaA))+'</b> 回 / B <b>'+(aaB===null?'—':Math.round(aaB))+'</b> 回 / C <b>'+(aaC===null?'—':Math.round(aaC))+'</b> 回。この「回数の差」が保持の差、その「ばらつき」がピーク幅です。条件を変えてもう一度注入してみてください。記録はページ下部の「実験ノート」に残りました。';
   } else if(running||mols.length){
     var parts=[];
     for(i=0;i<ids.length;i++){ var s2=stats[ids[i]]; if(s2&&s2.k!==undefined) parts.push(ids[i]+' の k = '+fmt(s2.k,2)); }
