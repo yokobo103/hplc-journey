@@ -1403,7 +1403,7 @@
               <button class="xm-exp" type="button" data-xexp="deg">
                 <span class="xm-exp-purpose">カラムが傷むと、ピークはどう崩れる？</span>
                 <span class="xm-exp-name">カラムの劣化の影響（強い吸着の実験）</span>
-                <span class="xm-exp-cond">動かす： 強い吸着が起こる確率 0〜4 %（全3回）</span>
+                <span class="xm-exp-cond">動かす： 強い吸着が起こる確率 0〜1.5 %（全3回）</span>
                 <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ 流量 1.5 mL/min</span>
                 <span class="xm-exp-state"></span>
               </button>
@@ -1728,9 +1728,11 @@ var COLMULT={
 var colType='C18';
 
 /* ---------- model constants (calibrated) ---------- */
-var DFLOW=3;        /* longitudinal diffusion while flowing (van Deemter B term) */
+var DFLOW=2.5;      /* longitudinal diffusion while flowing (van Deemter B term) */
 var DSTOP=50;       /* diffusion while flow is stopped */
-var STRONG_DIV=14;  /* desorption from a strong site is this many times slower */
+var STRONG_DIV=63;  /* desorption from a strong site is this many times slower (re-tuned 14 -> 63: after KOFF_SCALE sped up the adsorption cycle, the old depth no longer produced visible column degradation) */
+var KOFF_SCALE=6;   /* kon/koff joint scale: shortens each adsorption cycle; k = kon/koff itself is unchanged */
+var KT_SCALE=0.72;  /* retention scale: re-tuned after the desorption jump was removed, so standard-condition tR stays calibrated */
 var CAP=210;        /* adsorption-site capacity per bead, in molecule-equivalents */
 var CHAN_VX=1.8, CHAN_KON=0.25, CHAN_Y0=11.5, CHAN_Y1=18.5;
 
@@ -1810,9 +1812,9 @@ syncOut();
    Column type multiplies K0 per species (C18 = all 1.0, identical to the original). */
 function rates(sp,c){
   var phi=c.B/100;
-  var kT=sp.K0*(COLMULT[colType][sp.id]||1)*Math.pow(10,-2.3*(phi-0.35))*Math.exp(-0.016*(c.T-30));
+  var kT=KT_SCALE*sp.K0*(COLMULT[colType][sp.id]||1)*Math.pow(10,-2.3*(phi-0.35))*Math.exp(-0.016*(c.T-30));
   if(sp.id==='D'){ var fracN=1/(1+Math.pow(10, sp.pKa - c.pH)); kT*=fracN; }
-  var koff=75*Math.exp(1.15*(phi-0.35))*Math.exp(0.030*(c.T-30))/Math.pow(sp.H||1,0.35);
+  var koff=KOFF_SCALE*75*Math.exp(1.15*(phi-0.35))*Math.exp(0.030*(c.T-30))/Math.pow(sp.H||1,0.35);
   return { kT:kT, koff:koff, kon:kT*koff };
 }
 function gauss(){ return (Math.random()*2-1)+(Math.random()*2-1)+(Math.random()*2-1); } /* ~N(0,1) */
@@ -1934,7 +1936,7 @@ function step(dt){
       var kf=m.strong? r.koff/STRONG_DIV : r.koff;
       var p2=1-Math.exp(-kf*dt);
       if(Math.random()<p2){
-        m.state='free'; m.x+=0.15;
+        m.state='free'; /* desorption: the molecule resumes from where it sits on the bead — no forward jump */
         if(m.bead) m.bead.occ-=loadW;
         m.bead=null; m.strong=false;
       }
@@ -1965,7 +1967,7 @@ function analyteStats(id){
 /* peak apex + USP tailing factor at 5% height, from the exit-time histogram */
 function peakShape(id){
   var a=exits[id]; if(!a||a.length<50) return null;
-  var bw=0.08, i;
+  var bw=0.02, i; /* histogram bin for peak shape: must stay well below the peak sd, or the 5%-height width behind Tf is misread */
   var mn=Infinity,mx=-Infinity;
   for(i=0;i<a.length;i++){ if(a[i]<mn)mn=a[i]; if(a[i]>mx)mx=a[i]; }
   var t00=Math.floor(mn/bw)*bw, nb=Math.ceil((mx-t00)/bw)+1;
@@ -3570,11 +3572,11 @@ var EXPS={
     }
   },
   deg:{
-    title:'カラムの劣化の影響', varName:'強い吸着が起こる確率', points:[0,2,4],
+    title:'カラムの劣化の影響', varName:'強い吸着が起こる確率', points:[0,0.5,1.5],
     cardPurpose:'カラムが傷むと、ピークはどう崩れる？',
     purpose:'カラムが劣化して強い吸着が起こりやすくなると、ピークの形がどう崩れるかを調べます。',
     fixed:[['有機溶媒 %B','27 %'],['カラム温度','25 ℃'],['流量','1.5 mL/min']].concat(FIXED_COMMON),
-    movedText:'強い吸着が起こる確率（0 / 2 / 4 % の 3 点）',
+    movedText:'強い吸着が起こる確率（0 / 0.5 / 1.5 % の 3 点）',
     pointLabel:function(v){ return '確率 '+v+' %'; },
     shortLabel:function(v){ return v+'%'; },
     apply:function(v){ setSlider('rngStrong',v); },
