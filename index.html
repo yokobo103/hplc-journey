@@ -1381,7 +1381,7 @@
               <button class="xm-exp" type="button" data-xexp="vd">
                 <span class="xm-exp-purpose">速く流すと、ピークはどう変わる？</span>
                 <span class="xm-exp-name">流量とピークの幅（van Deemter実験）</span>
-                <span class="xm-exp-cond">動かす： 流量 0.5〜2.0 mL/min（全4回）</span>
+                <span class="xm-exp-cond">動かす： 流量 0.1〜2.0 mL/min（全5回）</span>
                 <span class="xm-exp-cond">固定： %B 27% ・ 温度 25℃ ・ カラム C18</span>
                 <span class="xm-exp-state"></span>
               </button>
@@ -1609,7 +1609,7 @@
             <div class="gname">流れ</div>
             <div class="ctl">
               <label for="rngF">流量 <output id="outF">1.5 mL/min</output></label>
-              <input type="range" id="rngF" min="0.4" max="2.0" step="0.1" value="1.5" />
+              <input type="range" id="rngF" min="0.1" max="2.0" step="0.1" value="1.5" />
               <div class="hint">流れている間の速さそのものが変わる（t<sub>0</sub>が変わる）</div>
             </div>
           </div>
@@ -2438,11 +2438,15 @@ function drawVD(){
   var padL=48, padR=14, padT=12, padB=30, cw=W-padL-padR, ch=H-padT-padB;
   var pts=notebook.filter(function(e){ return e.H!==null; });
   var xMin=0.3, xMax=2.1, yMax=300, i;
-  pts.forEach(function(e){ yMax=Math.max(yMax,e.H*1.2); });
+  pts.forEach(function(e){ yMax=Math.max(yMax,e.H*1.2); xMin=Math.min(xMin,e.settings.F-0.1); xMax=Math.max(xMax,e.settings.F+0.1); });
+  xMin=Math.max(0,xMin);
   yMax=Math.ceil(yMax/100)*100;
   function X(v){ return padL+cw*(v-xMin)/(xMax-xMin); } function Y(v){ return padT+ch-(v/yMax)*ch; }
   ctx.strokeStyle=grid; ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.lineWidth=1;
-  [0.5,1.0,1.5,2.0].forEach(function(v){
+  var tickMap={};
+  [0.1,0.2,0.5,1.0,1.5,2.0].forEach(function(v){ tickMap[v.toFixed(1)]=v; });
+  pts.forEach(function(e){ tickMap[e.settings.F.toFixed(1)]=e.settings.F; });
+  Object.keys(tickMap).map(function(k){ return tickMap[k]; }).filter(function(v){ return v>=xMin&&v<=xMax; }).sort(function(a,b){ return a-b; }).forEach(function(v){
     ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),padT+ch); ctx.stroke();
     ctx.textAlign='center'; ctx.fillText(v.toFixed(1),X(v),padT+ch+16);
   });
@@ -2486,8 +2490,8 @@ function drawVD(){
 
 /* ---------- experiment presets: fix everything, move one variable ---------- */
 var EXP_PRESETS={
-  vd:  { variable:'F', values:[0.5,1.0,1.5,2.0], need:['flow'], baseMod:{},
-         done:'van Deemter実験が終わりました。流量だけが違う4件が実験ノートに残りました。下の「選んだランを比べる（4件）」を開くと、いちばん下のプロットで自分の点が谷を作るか見られます。' },
+  vd:  { variable:'F', values:[0.1,0.2,0.5,1.0,2.0], need:['flow'], baseMod:{},
+         done:'van Deemter実験が終わりました。流量だけが違う5件が実験ノートに残りました。下の「選んだランを比べる（5件）」を開くと、いちばん下のプロットで自分の点が谷を作るか見られます。' },
   temp:{ variable:'T', values:[25,40,55], need:['temp'], baseMod:{},
          done:'温度実験が終わりました。温度だけが違う3件が実験ノートに残りました。「選んだランを比べる」で開くと、条件の表で色がつくのは温度の行だけのはずです。' },
   bpc: { variable:'B', values:[20,27,40], need:[], baseMod:{ grad:false },
@@ -3450,11 +3454,11 @@ function snapshotTrace(){
 var FIXED_COMMON=[['カラム','C18'],['化合物','A・B・C'],['溶出モード','アイソクラティック'],['注入量','1.0 ×']];
 var EXPS={
   vd:{
-    title:'流量とピークの幅', varName:'流量', points:[0.5,1.0,1.5,2.0],
+    title:'流量とピークの幅', varName:'流量', points:[0.1,0.2,0.5,1.0,2.0],
     cardPurpose:'速く流すと、ピークはどう変わる？',
     purpose:'流量を変えると、ピークの幅がどう変わるかを調べます。',
     fixed:[['有機溶媒 %B','27 %'],['カラム温度','25 ℃'],['強い吸着が起こる確率','0 %']].concat(FIXED_COMMON),
-    movedText:'流量（0.5 / 1.0 / 1.5 / 2.0 mL/min の 4 点）',
+    movedText:'流量（0.1 / 0.2 / 0.5 / 1.0 / 2.0 mL/min の 5 点）',
     pointLabel:function(v){ return '流量 '+v.toFixed(1)+' mL/min'; },
     shortLabel:function(v){ return v.toFixed(1); },
     apply:function(v){ setSlider('rngF',v); },
@@ -4074,12 +4078,16 @@ function drawVd(cv, pts){
       accent=cssv('--accent'), ink=cssv('--ink');
   var padL=48, padR=14, padT=12, padB=30, cw=W-padL-padR, ch=H-padT-padB;
   var xMin=0.3, xMax=2.1, yMax=300;
-  pts.forEach(function(p){ yMax=Math.max(yMax, p.H*1.2); });
+  pts.forEach(function(p){ yMax=Math.max(yMax, p.H*1.2); xMin=Math.min(xMin, p.flow-0.1); xMax=Math.max(xMax, p.flow+0.1); });
+  xMin=Math.max(0,xMin);
   yMax=Math.ceil(yMax/100)*100;
   function X(v){ return padL+cw*(v-xMin)/(xMax-xMin); }
   function Y(v){ return padT+ch-(v/yMax)*ch; }
   ctx.strokeStyle=grid; ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.lineWidth=1;
-  [0.5,1.0,1.5,2.0].forEach(function(v){
+  var tickMap={};
+  [0.1,0.2,0.5,1.0,1.5,2.0].forEach(function(v){ tickMap[v.toFixed(1)]=v; });
+  pts.forEach(function(p){ tickMap[p.flow.toFixed(1)]=p.flow; });
+  Object.keys(tickMap).map(function(k){ return tickMap[k]; }).filter(function(v){ return v>=xMin&&v<=xMax; }).sort(function(a,b){ return a-b; }).forEach(function(v){
     ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),padT+ch); ctx.stroke();
     ctx.textAlign='center'; ctx.fillText(v.toFixed(1),X(v),padT+ch+16);
   });
