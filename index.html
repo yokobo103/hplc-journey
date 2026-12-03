@@ -41,7 +41,8 @@
       .lead{ color:var(--muted); margin:0 0 14px; font-size:.95rem; max-width:46em; }
       .lead strong{ color:var(--ink); }
       .intro-copy{ font-size:1.03rem; font-weight:600; color:var(--ink); max-width:46em; margin:4px 0 10px; }
-      .pc-note{ font-size:.86rem; font-weight:700; color:var(--accent); margin:0 0 6px; }
+      .pc-note{ font-size:.92rem; font-weight:700; color:var(--accent); background:var(--panel2);
+        border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:0 0 12px; text-align:center; }
       .site-footer{ margin-top:18px; padding-top:14px; border-top:1px solid var(--line); font-size:.75rem; color:var(--muted); text-align:center; line-height:1.6; }
       .site-footer a{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
       .panel{ background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:14px 16px; margin-bottom:14px; }
@@ -563,14 +564,53 @@
   .xm-report th{ color:var(--muted); font-size:.76rem; letter-spacing:.05em; }
   .xm-report canvas{ width:100%; display:block; }
   .xm-cond{ margin:2px 0; padding-left:1.1em; }
+  /* ---------- small screens (<=760px): single column, nothing overlaps ----------
+     Why the phone layout collapsed: .wb-sec{height:100vh} is defined AFTER the
+     max-width:980px block in the first style sheet, so it beats that block's
+     height:auto at every width, while the block's other stacking rules (main ->
+     column, zones at full content height, overflow visible) DO apply. The
+     section stayed 100vh tall and the stacked zones spilled out of it, painting
+     over the archive drawers and the footer. Everything below is scoped to
+     <=760px; the desktop layout is untouched. */
+  @media (max-width:760px){
+    /* PC notice: unmissable on a phone */
+    .pc-note{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent);
+      font-size:.98rem; padding:11px 12px; }
+    /* workbench: natural height, zones stacked stage -> try -> know */
+    .wb-sec{ height:auto; }
+    .wb-app{ flex:none; overflow:visible; }
+    main{ flex-direction:column; }
+    #zoneView{ order:1; flex:0 0 auto; width:auto; }
+    #zoneCtrl{ order:2; }
+    #xmPanel{ order:2; }
+    #zoneKnow{ order:3; }
+    #xmSide{ order:3; }
+    #zoneKnow,#zoneCtrl,#xmPanel,#xmSide{ flex:0 0 auto; width:auto; }
+    .zone-body{ overflow:visible; }
+    /* 3D stage keeps a real height; the chromatogram below it keeps its own */
+    #glWrap{ flex:0 0 320px; height:320px; min-height:320px; }
+    #cvChrom{ height:200px; }
+    #wbChromWrap .ch-head{ flex-wrap:wrap; }
+    /* selection cards: full width, thumb-sized targets, teaser kept */
+    .xm-exp{ min-height:3.4rem; padding:8px 10px; }
+    .xm-exp-teaser svg{ width:84px; }
+    /* overlays: report / comparison / term popover */
+    #xmOverlay{ padding:14px 8px; }
+    .xm-report{ padding:14px 14px 18px; }
+    #cmpOverlay{ padding:8px; }
+    .cmp-panel{ padding:0 12px 14px; }
+    #cvCmp{ height:200px; }
+    #cvVD{ height:180px; }
+    .tscroll{ -webkit-overflow-scrolling:touch; }
+  }
 </style>
 
   </head>
   <body>
     <div class="wrap">
+      <p class="pc-note">このツールはPCでの利用を推奨します。大きな画面で、3Dカラムとクロマトグラムを並べて使う設計です。</p>
       <h1>分子の旅 <span class="sub">シミュレーションで感じるクロマトグラフィー</span></h1>
       <p class="intro-copy">これは、式で答えを出すシミュレーションではありません。940個の分子が本当に旅をして、その結果がピークになります。同じ条件で走らせても、毎回少し違う答えが返ってきます。それが実験というものです。</p>
-      <p class="pc-note">このツールはPCでの利用がおすすめです</p>
       <p class="lead">分子は流れている間だけ進み、C18の鎖に確率でくっついては離れる——その繰り返しの積み重ねが、ピークになります。</p>
 
       <!-- ===== プロローグ（3D）: 元「分子の旅 3Dプロローグ試作」を合体 ===== -->
