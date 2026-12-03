@@ -482,6 +482,8 @@
     .xm-exp:hover .tz-a, .xm-exp:focus-visible .tz-a{ animation:none; }
   }
   .xm-exp-state{ font-size:.72rem; font-weight:800; color:var(--accent); min-height:0; white-space:nowrap; }
+  .xm-exp-report{ font-size:.72rem; font-weight:700; color:var(--accent); text-decoration:underline; cursor:pointer; white-space:nowrap; }
+  .xm-exp-report:hover{ opacity:.75; }
   .xm-exp.done{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
   .xm-exp-state:empty{ display:none; }
   .xm-exp.on{ border-color:var(--accent); background:var(--panel); }
@@ -3185,7 +3187,7 @@ function $(id){ return document.getElementById(id); }
 var state={ mode:'obs', view:'select', exp:null, session:false, phase:null, idx:0,
             prog:{}, results:{}, traces:{}, saved:null, savedSpeed:null,
             watch:null, sid:0, sawRun:false, zeroStreak:0, phaseT0:0, lastReport:null,
-            done:{}, countTicks:0 };
+            done:{}, reports:{}, countTicks:0 };
 window.__xmState=state; /* verification handle (read-only use by drives) */
 
 /* ---------- small DOM helpers (operate the existing controls) ---------- */
@@ -3810,6 +3812,16 @@ function renderCards(){
     else if(state.done[key]) st.textContent='✓ 済';
     else if(state.lastReport && state.lastReport.key===key) st.textContent='レポートが出ました';
     else st.textContent='';
+    var rp=expBtns[i].querySelector('.xm-exp-report');
+    if(!rp){
+      rp=document.createElement('span');
+      rp.className='xm-exp-report'; rp.textContent='レポートを見る';
+      rp.setAttribute('role','button');
+      var meta=expBtns[i].querySelector('.xm-exp-meta'); if(meta) meta.appendChild(rp);
+    }
+    var hasRep=!!state.reports[key];
+    rp.style.display=hasRep? '' : 'none';
+    rp.setAttribute('tabindex', hasRep? '0' : '-1');
   }
   for(var j=0;j<modeBtns.length;j++) modeBtns[j].disabled=state.session;
 }
@@ -4044,6 +4056,9 @@ function finishSession(stopped, back){
     rows.forEach(function(r){ if(state.traces[String(r.v)]) trs[String(r.v)]=state.traces[String(r.v)]; });
     state.lastReport={ key:state.exp, rows:rows, total:e.points.length, traces:trs };
     state.done[state.exp]=true; /* completed mark, kept for the rest of the session */
+    var dd=new Date();
+    state.lastReport.dateStr=dd.getFullYear()+'年'+(dd.getMonth()+1)+'月'+dd.getDate()+'日';
+    storeReport(state.lastReport); /* latest report per card, kept in localStorage */
     $('xmReportBtn').style.display='';
     $('xmProgress').textContent='系列 '+e.points.length+' 点のうち '+rows.length+' 点が測れました。';
     if(stopped){
@@ -4086,6 +4101,25 @@ $('xmBackBtn').addEventListener('click',function(){
 for(var ei=0;ei<expBtns.length;ei++){
   expBtns[ei].addEventListener('click',function(){ startExp(this.getAttribute('data-xexp')); });
 }
+/* 「レポートを見る」on a card re-opens that card's stored latest report.
+   Capture phase on the list: swallow the event before the card button's
+   own click handler can start a fresh run. */
+$('xmExpList').addEventListener('click',function(ev){
+  var t=ev.target;
+  var rp=(t && t.closest)? t.closest('.xm-exp-report') : null;
+  if(!rp || rp.style.display==='none') return;
+  ev.stopPropagation(); ev.preventDefault();
+  var card=rp.closest('.xm-exp');
+  if(card) openStoredReport(card.getAttribute('data-xexp'));
+},true);
+$('xmExpList').addEventListener('keydown',function(ev){
+  if(ev.key!=='Enter' && ev.key!==' ') return;
+  var t=ev.target;
+  if(!t || !t.classList || !t.classList.contains('xm-exp-report')) return;
+  ev.stopPropagation(); ev.preventDefault();
+  var card=t.closest('.xm-exp');
+  if(card) openStoredReport(card.getAttribute('data-xexp'));
+});
 
 /* ---------- charts ---------- */
 function prepCanvas(cv,hCss){
@@ -4224,12 +4258,68 @@ function drawCat(cv, rows, labels, ys, xLabel, yLabel){
   });
 }
 
+/* ---------- latest-report retention (one per card, localStorage) ----------
+   A produced report (complete series or stopped partial) is stored per
+   experiment card; a newer report overwrites the older one. The card's
+   「レポートを見る」 re-renders the stored copy identically: rows and
+   traces are plain data, and findings/draw/row are pure functions of
+   rows. NaN/Infinity survive the JSON round trip via a replacer pair. */
+var REP_KEY='hplcJourneyLatestReports.v1';
+function repReplacer(k,v){
+  if(typeof v==='number'){
+    if(v!==v) return '__NaN__';
+    if(v===Infinity) return '__Inf__';
+    if(v===-Infinity) return '__-Inf__';
+  }
+  return v;
+}
+function repReviver(k,v){
+  if(v==='__NaN__') return NaN;
+  if(v==='__Inf__') return Infinity;
+  if(v==='__-Inf__') return -Infinity;
+  return v;
+}
+function repClone(o){ return JSON.parse(JSON.stringify(o,repReplacer),repReviver); }
+function storeReport(lr){
+  var copy={ key:lr.key, total:lr.total, rows:lr.rows, traces:{}, dateStr:lr.dateStr||null };
+  Object.keys(lr.traces||{}).forEach(function(k){
+    var tr=lr.traces[k];
+    copy.traces[k]={ binW:tr.binW, total:tr.total.map(function(y){ return Math.round(y*1000)/1000; }) };
+  });
+  state.reports[lr.key]=repClone(copy);
+  try{ localStorage.setItem(REP_KEY, JSON.stringify(state.reports,repReplacer)); }
+  catch(err){
+    /* quota exceeded: retry without the chromatogram traces (the report
+       still re-opens with its table, chart and findings) */
+    try{
+      var slim={};
+      Object.keys(state.reports).forEach(function(k){
+        var r=state.reports[k];
+        slim[k]={ key:r.key, total:r.total, rows:r.rows, traces:{}, dateStr:r.dateStr };
+      });
+      localStorage.setItem(REP_KEY, JSON.stringify(slim,repReplacer));
+    }catch(err2){ /* storage unavailable: retention stays session-only */ }
+  }
+}
+function loadReports(){
+  try{
+    var s=localStorage.getItem(REP_KEY);
+    if(s){ var o=JSON.parse(s,repReviver); if(o && typeof o==='object') state.reports=o; }
+  }catch(err){ state.reports={}; }
+  Object.keys(state.reports).forEach(function(k){ if(EXPS[k]) state.done[k]=true; });
+}
+function openStoredReport(key){
+  var rep=state.reports[key]; if(!rep) return;
+  state.lastReport=repClone(rep);
+  openReport();
+}
+
 /* ---------- experiment report ---------- */
 function openReport(){
   var lr=state.lastReport; if(!lr) return;
   var e=EXPS[lr.key]; if(!e) return;
   var d=new Date();
-  var dateStr=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+  var dateStr=lr.dateStr||(d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日');
   $('xmRepTitle').textContent='実験レポート： '+e.title;
   var html='<p class="xm-date">'+dateStr+' ／ 系列 '+lr.total+' 点のうち '+lr.rows.length+' 点を測定</p>';
   html+='<h4>目的</h4><p>'+e.purpose+'</p>';
@@ -4283,6 +4373,7 @@ window.addEventListener('resize',function(){
 
 /* ---------- init ---------- */
 installRecorder();
+loadReports();
 renderCards();
 annotate($('xmPanel'));
 annotate($('xmSide'));
