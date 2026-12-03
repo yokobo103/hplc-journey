@@ -472,6 +472,7 @@
   .xm-exp-purpose{ font-size:1.04rem; font-weight:800; line-height:1.5; }
   .xm-exp-cond{ font-size:.74rem; color:var(--muted); line-height:1.45; }
   .xm-exp-state{ font-size:.74rem; font-weight:800; color:var(--accent); min-height:0; }
+  .xm-exp.done{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
   .xm-exp-state:empty{ display:none; }
   .xm-exp.on{ border-color:var(--accent); background:var(--panel); }
   .xm-exp:disabled{ opacity:.55; cursor:default; }
@@ -1367,7 +1368,7 @@
         <span class="seg xm-seg" id="xmModeSeg" role="group" aria-label="モード切替">
           <button type="button" data-m="obs">自由に実験</button><button type="button" data-m="exp" class="on">おまかせ実験</button>
         </span>
-        <span class="xm-modenote" id="xmModeNote">おまかせ実験： 知りたい実験を選ぶと、条件をそろえて実験できます（注入は自分で押します）</span>
+        <span class="xm-modenote" id="xmModeNote">おまかせ実験： 知りたい実験を選ぶと、条件をそろえて実験できます（注入は1本目だけ自分で押し、2本目からは自動です）</span>
       </div>
 
 <main>
@@ -1376,7 +1377,7 @@
         <div class="zone-head"><span class="zt">選ぶ</span><span class="zn">おまかせ実験</span></div>
         <div class="zone-body">
           <div id="xmSelectView">
-            <h3 class="sec">何を知りたいか</h3>
+            <h3 class="sec" id="xmSelectHead">何を知りたいか</h3>
             <div class="xm-exp-list" id="xmExpList">
               <button class="xm-exp" type="button" data-xexp="vd">
                 <span class="xm-exp-purpose">速く流すと、ピークはどう変わる？</span>
@@ -1531,7 +1532,7 @@
             <ol class="xm-steps">
               <li>左のカードから、知りたい実験を選ぶ</li>
               <li>実験の画面で、目的と条件を確認する</li>
-              <li>条件は自動でそろう。注入ボタンは自分で押す</li>
+              <li>条件は自動でそろう。注入ボタンは1本目だけ自分で押す（2本目からは自動）</li>
               <li>各回のクロマトグラムが重なって、比べられる</li>
               <li>終わると実験レポートが出る</li>
             </ol>
@@ -1632,7 +1633,7 @@
           <div class="toolgroup" id="grpPhenom">
             <div class="gname">試料と現象</div>
             <div class="btnrow">
-              <button class="btn" id="tglD" aria-pressed="false">化合物Dを入れる: OFF</button>
+              <button class="btn" id="tglD" aria-pressed="false">化合物D（pKa 8.2）を入れる: OFF</button>
             </div>
             <div class="ctl">
               <label for="rngPH">pH（化合物D用） <output id="outPH">7.0</output></label>
@@ -1874,7 +1875,7 @@ document.getElementById('segCol').addEventListener('click',function(e){
 document.getElementById('tglD').addEventListener('click',function(){
   dOn=!dOn;
   this.classList.toggle('on',dOn); this.setAttribute('aria-pressed',dOn?'true':'false');
-  this.textContent='化合物Dを入れる: '+(dOn?'ON':'OFF');
+  this.textContent='化合物D（pKa 8.2）を入れる: '+(dOn?'ON':'OFF');
   resetSim(); running=false; paused=false;
   document.getElementById('btnRun').textContent='▶ 注入して開始';
   document.getElementById('btnPause').disabled=true;
@@ -2023,7 +2024,7 @@ function applySettings(s){
     dOn=!!s.dOn;
     var td=document.getElementById('tglD');
     td.classList.toggle('on',dOn); td.setAttribute('aria-pressed',dOn?'true':'false');
-    td.textContent='化合物Dを入れる: '+(dOn?'ON':'OFF');
+    td.textContent='化合物D（pKa 8.2）を入れる: '+(dOn?'ON':'OFF');
     resetSim(); running=false; paused=false;
     buildLegend(); buildMetrics();
   }
@@ -3195,7 +3196,8 @@ requestAnimationFrame(frame);
 function $(id){ return document.getElementById(id); }
 var state={ mode:'obs', view:'select', exp:null, session:false, phase:null, idx:0,
             prog:{}, results:{}, traces:{}, saved:null, savedSpeed:null,
-            watch:null, sid:0, sawRun:false, zeroStreak:0, phaseT0:0, lastReport:null };
+            watch:null, sid:0, sawRun:false, zeroStreak:0, phaseT0:0, lastReport:null,
+            done:{}, countTicks:0 };
 window.__xmState=state; /* verification handle (read-only use by drives) */
 
 /* ---------- small DOM helpers (operate the existing controls) ---------- */
@@ -3287,6 +3289,8 @@ var GLOSS={
       meaning:'注入してから、その化合物のピークが一番高くなるまでの時間です。カラムに長く捕まるほど遅くなります。' },
   k:{ term:'保持係数（k）', plain:'足止めの強さ', match:['保持係数'],
       meaning:'何も捕まらない目印（t0）と比べて、その化合物がどれだけ長くカラムに足止めされたかを表す数です。' },
+  pKa:{ term:'pKa', plain:'イオンになる境目', match:['pKa'],
+      meaning:'分子がイオンの形になるか、中性の形でいるかの境目になるpHの値です。この値より酸性側ではイオンの形が多く、塩基性側では中性の形が多くなります。イオンの形はカラムに捕まりにくいので、境目をまたぐと保持が大きく変わります。' },
   alpha:{ term:'選択性（α）', plain:'捕まり方の差', match:['選択性'],
       meaning:'2つの化合物で、カラムへの捕まり方がどれだけ違うかという数です。1に近いほどピーク同士が重なりやすくなります。' },
   Rs:{ term:'分離度（Rs）', plain:'ピーク同士の離れ具合', match:['分離度'],
@@ -3603,8 +3607,8 @@ var EXPS={
   ph:{
     title:'pHと化合物Dの保持', varName:'pH', points:[3,8.2,9.5], total:1240,
     cardPurpose:'pHを変えると、消えるピークがある？',
-    purpose:'塩基性の化合物Dは、pHによって「捕まる形」と「捕まらない形」が切り替わります。pHを変えると、Dのピークがどうなるかを調べます。',
-    fixed:[['有機溶媒 %B','27 %'],['カラム温度','25 ℃'],['流量','1.5 mL/min'],['強い吸着が起こる確率','0 %'],['カラム','C18'],['化合物','A・B・C・D'],['溶出モード','アイソクラティック'],['注入量','1.0 ×']],
+    purpose:'塩基性の化合物D（pKa 8.2）は、pHによって「捕まる形」と「捕まらない形」が切り替わります。pHを変えると、Dのピークがどうなるかを調べます。',
+    fixed:[['有機溶媒 %B','27 %'],['カラム温度','25 ℃'],['流量','1.5 mL/min'],['強い吸着が起こる確率','0 %'],['カラム','C18'],['化合物','A・B・C・D'],['化合物D の pKa','8.2'],['溶出モード','アイソクラティック'],['注入量','1.0 ×']],
     movedText:'pH（3.0 / 8.2 / 9.5 の 3 点）',
     pointLabel:function(v){ return 'pH '+v.toFixed(1); },
     shortLabel:function(v){ return 'pH '+v.toFixed(1); },
@@ -3747,7 +3751,7 @@ function setMode(m){
     $('zoneKnow').style.display='none';
     $('zoneCtrl').style.display='none';
     setView('select');
-    $('xmModeNote').textContent='おまかせ実験： 知りたい実験を選ぶと、条件をそろえて実験できます（注入は自分で押します）';
+    $('xmModeNote').textContent='おまかせ実験： 知りたい実験を選ぶと、条件をそろえて実験できます（注入は1本目だけ自分で押し、2本目からは自動です）';
   }else{
     $('xmPanel').style.display='none';
     $('xmSide').style.display='none';
@@ -3772,6 +3776,15 @@ function setView(v){
   $('xmExpView').style.display=sel? 'none' : '';
   if(!sel) renderCmp();
   renderCards();
+  if(sel && Object.keys(state.done).length){
+    /* after a completion, make the return to the cards unmissable:
+       if the selection zone is off-screen, bring it into view */
+    var panel=$('xmPanel');
+    if(panel){
+      var r=panel.getBoundingClientRect();
+      if(r.bottom<0 || r.top>window.innerHeight) panel.scrollIntoView({ block:'start' });
+    }
+  }
 }
 
 /* The workbench transport buttons (btnRun + pause/reset row) live inside
@@ -3797,12 +3810,16 @@ function moveTransport(toExp){
 /* ---------- selection cards / detail / progress ---------- */
 var expBtns=document.querySelectorAll('#xmExpList .xm-exp');
 function renderCards(){
+  var hd=$('xmSelectHead');
+  if(hd) hd.textContent=Object.keys(state.done).length? '次の実験は？' : '何を知りたいか';
   for(var i=0;i<expBtns.length;i++){
     var key=expBtns[i].getAttribute('data-xexp');
     expBtns[i].classList.toggle('on', key===state.exp && state.view==='exp');
+    expBtns[i].classList.toggle('done', !!state.done[key]);
     expBtns[i].disabled=state.session;
     var st=expBtns[i].querySelector('.xm-exp-state');
     if(state.session && key===state.exp) st.textContent='実験中…';
+    else if(state.done[key]) st.textContent='✓ 済';
     else if(state.lastReport && state.lastReport.key===key) st.textContent='レポートが出ました';
     else st.textContent='';
   }
@@ -3826,7 +3843,7 @@ function renderProg(){
   box.innerHTML=e.points.map(function(v){
     var p=state.prog[String(v)]||{ st:'wait' };
     var mark=p.st==='done'?'✓': p.st==='run'?'…': p.st==='ready'?'◎': p.st==='fail'?'×': p.st==='stop'?'—':'・';
-    var val=p.st==='done'? '　'+e.headline(p.d) : p.st==='run'? '　測定中…': p.st==='ready'? '　条件セット済み（注入待ち）': p.st==='fail'? '　測れませんでした': p.st==='stop'? '　やめました':'';
+    var val=p.st==='done'? '　'+e.headline(p.d) : p.st==='run'? '　測定中…': p.st==='ready'? (p.auto? '　条件セット済み（自動で注入します）':'　条件セット済み（注入待ち）'): p.st==='fail'? '　測れませんでした': p.st==='stop'? '　やめました':'';
     return '<div class="xm-prog-row '+(p.st==='run'?'run':p.st==='ready'?'ready':'')+'"><span class="xm-prog-pt">'+
            e.pointLabel(v)+'</span><span class="xm-prog-st">'+mark+val+'</span></div>';
   }).join('');
@@ -3937,24 +3954,43 @@ function preparePoint(){
   var e=EXPS[state.exp], v=e.points[state.idx];
   applyBase(); e.apply(v);
   segClick('#segSpeed','data-s','4');
-  state.prog[String(v)]={ st:'ready' };
-  state.phase='wait'; state.sawRun=false; state.zeroStreak=0;
+  var auto=state.idx>0; /* first run: learner injects; later runs: auto after a short notice */
+  state.prog[String(v)]={ st:'ready', auto:auto };
+  state.phase=auto? 'waitauto':'wait'; state.sawRun=false; state.zeroStreak=0;
+  state.countTicks=8; /* 8 ticks x 350ms = about 2.8s of notice before auto injection */
   renderProg();
-  $('xmNext').textContent=(state.idx+1)+' / '+e.points.length+' 本目： '+e.pointLabel(v)+
-    ' の条件がセットできました。下の「▶ 注入して開始」ボタンを押してください。';
+  if(auto){
+    $('xmNext').textContent=(state.idx+1)+' / '+e.points.length+' 本目： '+e.pointLabel(v)+
+      ' の条件がセットできました。まもなく自動で注入します（あと約3秒）。';
+  }else{
+    $('xmNext').textContent=(state.idx+1)+' / '+e.points.length+' 本目： '+e.pointLabel(v)+
+      ' の条件がセットできました。下の「▶ 注入して開始」ボタンを押してください。';
+  }
   setGlow(true);
   startWatch();
 }
 function tick(){
   if(!state.session){ stopWatch(); return; }
   var e=EXPS[state.exp]; if(!e) return;
-  if(state.phase==='wait'){
+  if(state.phase==='wait'||state.phase==='waitauto'){
     if(!$('btnPause').disabled){
       state.phase='run'; state.sawRun=true; state.zeroStreak=0; state.phaseT0=Date.now();
       var v=e.points[state.idx];
       state.prog[String(v)]={ st:'run' }; renderProg();
       setGlow(false);
       $('xmNext').textContent='測定中です（'+e.pointLabel(v)+'）。終わるまで、分子の旅を見ていてください。';
+      return;
+    }
+    if(state.phase==='waitauto'){
+      if($('btnPause').textContent==='再開') return; /* paused: hold the countdown */
+      if(--state.countTicks<=0){
+        $('btnRun').click(); /* auto injection: the same button the learner would press */
+        state.phase='wait';
+        return;
+      }
+      var sec=Math.max(1,Math.ceil(state.countTicks*0.35));
+      $('xmNext').textContent=(state.idx+1)+' / '+e.points.length+' 本目： '+e.pointLabel(e.points[state.idx])+
+        ' の条件がセットできました。まもなく自動で注入します（あと約'+sec+'秒）。';
     }
     return;
   }
@@ -4019,6 +4055,7 @@ function finishSession(stopped, back){
     var trs={};
     rows.forEach(function(r){ if(state.traces[String(r.v)]) trs[String(r.v)]=state.traces[String(r.v)]; });
     state.lastReport={ key:state.exp, rows:rows, total:e.points.length, traces:trs };
+    state.done[state.exp]=true; /* completed mark, kept for the rest of the session */
     $('xmReportBtn').style.display='';
     $('xmProgress').textContent='系列 '+e.points.length+' 点のうち '+rows.length+' 点が測れました。';
     if(stopped){
