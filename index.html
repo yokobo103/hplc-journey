@@ -458,27 +458,26 @@
     padding:7px 10px 3px; }
   .xm-modelabel{ font-weight:800; font-size:.82rem; letter-spacing:.05em; color:var(--muted); }
   .xm-seg button.on{ background:var(--accent); color:var(--accent-ink); }
-  .xm-modenote{ font-size:.8rem; color:var(--muted); }
   #xmPanel{ flex:0 0 308px; }
   #xmSide{ flex:0 0 322px; }
   @media (max-width:980px){
     #xmPanel,#xmSide{ flex:0 0 auto; }
   }
   /* --- selection screen: purpose is the hero of each card --- */
-  .xm-exp-list{ display:flex; flex-direction:column; gap:2px; margin-bottom:4px; }
+  .xm-exp-list{ display:flex; flex-direction:column; gap:6px; margin-bottom:4px; }
   .xm-exp{ appearance:none; text-align:left; border:1px solid var(--line); background:var(--panel2);
-    color:var(--ink); border-radius:10px; padding:5px 10px; cursor:pointer; min-height:2.6rem;
+    color:var(--ink); border-radius:10px; padding:8px 12px; cursor:pointer; min-height:2.6rem;
     display:flex; flex-direction:row; align-items:center; gap:8px; font:inherit; width:100%;
     position:relative; overflow:hidden; }
   .xm-exp:hover{ border-color:var(--accent); }
   .xm-exp-main{ position:relative; z-index:1; flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
-  .xm-exp-purpose{ font-size:.93rem; font-weight:800; line-height:1.24; }
+  .xm-exp-purpose{ font-size:.93rem; font-weight:800; line-height:1.32; }
   .xm-exp-meta{ display:flex; align-items:baseline; gap:6px; }
   /* transparent illustration as the card's ground: shifted right so Nyabit and
      the column stay in view while the chart's right edge falls off the card;
      taller than the card, so the bottom crops a touch. Text layers above it. */
   .xm-exp-art{ position:absolute; top:50%; right:-80px; transform:translateY(-44%);
-    height:88px; width:auto; pointer-events:none; opacity:.6; }
+    height:100px; width:auto; pointer-events:none; opacity:.6; }
   .xm-exp-state{ font-size:.72rem; font-weight:800; color:var(--accent); min-height:0; white-space:nowrap; }
   .xm-exp-report{ font-size:.72rem; font-weight:700; color:var(--accent); text-decoration:underline; cursor:pointer; white-space:nowrap; }
   .xm-exp-report:hover{ opacity:.75; }
@@ -1409,7 +1408,7 @@
 <section class="wb-sec" aria-label="本編">
       <div class="honpen-head" id="honpen">
         <h2>本編 ― 3Dカラム作業台</h2>
-        <p>おまかせ実験は『何を見たいか』を選ぶと条件が自動で変わっていき、自由に実験は条件を全部自分で決められます。</p>
+        <p>テーマを選んで実験してみよう</p>
       </div>
       <div class="wb-app">
       <div class="xm-modebar">
@@ -1417,7 +1416,6 @@
         <span class="seg xm-seg" id="xmModeSeg" role="group" aria-label="モード切替">
           <button type="button" data-m="obs">自由に実験</button><button type="button" data-m="exp" class="on">おまかせ実験</button>
         </span>
-        <span class="xm-modenote" id="xmModeNote">おまかせ実験： 知りたい実験を選ぶと、条件をそろえて実験できます（注入は1本目だけ自分で押し、2本目からは自動です）</span>
       </div>
 
 <main>
@@ -1538,17 +1536,6 @@
       <section class="zone" id="xmSide" style="display:none" aria-label="おまかせ実験の結果">
         <div class="zone-head"><span class="zt">結果</span><span class="zn">実験の進み具合と結果</span></div>
         <div class="zone-body">
-          <div id="xmGuideView">
-            <h3 class="sec">進め方</h3>
-            <ol class="xm-steps">
-              <li>左のカードから、知りたい実験を選ぶ</li>
-              <li>実験の画面で、目的と条件を確認する</li>
-              <li>条件は自動でそろう。注入ボタンは1本目だけ自分で押す（2本目からは自動）</li>
-              <li>各回のクロマトグラムが重なって、比べられる</li>
-              <li>終わると実験レポートが出る</li>
-            </ol>
-            <p class="xm-empty">進み具合と結果は、実験の画面ではここに出ます。</p>
-          </div>
           <div id="xmExpView" style="display:none">
             <div class="xm-next" id="xmNext"></div>
       <div id="xmTransport"></div>
@@ -1726,10 +1713,6 @@
         <summary>van Deemter プロット<span class="nb-note">自分の完走ランだけが点になります</span></summary>
         <canvas id="cvVD"></canvas>
         <div class="small">流量以外が同じ条件のラン同士だけが線でつながります。段高さ H = カラム長 150 mm ÷ N（化合物A・B・Cの実測Nの平均）です。</div>
-      </details>
-      <details class="premise">
-        <summary>シミュレーションの前提</summary>
-        <div class="pin">各分子は移動相では流れに乗り、ビーズに近づいたとき確率で吸着（確率は化合物の疎水性と%Bで変化）、吸着中は確率で脱着（温度と%Bで変化）します。強い吸着（吸着のたびに確率で起きる、長く留まる吸着）・吸着点の容量・縦方向拡散・有限の吸着/脱着速度も確率過程として入っています。1回の実行で 保持しないマーカー40個＋各化合物300個（化合物Dを入れた場合は+300個）を注入します。ピークの位置・幅・分離はすべて、この確率の集計（実測）から出てきます。</div>
       </details>
       <footer class="site-footer">© 2026 よこぼのAIラボ ・ <a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener noreferrer">よこぼのAIラボ</a> ・ 教育目的のシミュレーションです</footer>
     </div>
@@ -3940,14 +3923,12 @@ function setMode(m){
     $('zoneKnow').style.display='none';
     $('zoneCtrl').style.display='none';
     setView('select');
-    $('xmModeNote').textContent='おまかせ実験： 知りたい実験を選ぶと、条件をそろえて実験できます（注入は1本目だけ自分で押し、2本目からは自動です）';
   }else{
     $('xmPanel').style.display='none';
     $('xmSide').style.display='none';
     $('zoneKnow').style.display='';
     $('zoneCtrl').style.display='';
     setGlow(false);
-    $('xmModeNote').textContent='自由に実験： カラムの中を眺めて、条件を自由に変える場所です';
     if(state.saved){ applyControls(state.saved); state.saved=null; }
   }
 }
@@ -3961,7 +3942,6 @@ function setView(v){
   var sel=(v==='select');
   $('xmSelectView').style.display=sel? '' : 'none';
   $('xmDetailView').style.display=sel? 'none' : '';
-  $('xmGuideView').style.display=sel? '' : 'none';
   $('xmExpView').style.display=sel? 'none' : '';
   if(!sel) renderCmp();
   renderCards();
