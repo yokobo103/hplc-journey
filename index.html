@@ -465,17 +465,20 @@
     #xmPanel,#xmSide{ flex:0 0 auto; }
   }
   /* --- selection screen: purpose is the hero of each card --- */
-  .xm-exp-list{ display:flex; flex-direction:column; gap:3px; margin-bottom:4px; }
+  .xm-exp-list{ display:flex; flex-direction:column; gap:2px; margin-bottom:4px; }
   .xm-exp{ appearance:none; text-align:left; border:1px solid var(--line); background:var(--panel2);
-    color:var(--ink); border-radius:10px; padding:2px 9px; cursor:pointer; min-height:2.6rem;
-    display:flex; flex-direction:row; align-items:center; gap:8px; font:inherit; width:100%; }
+    color:var(--ink); border-radius:10px; padding:5px 10px; cursor:pointer; min-height:2.6rem;
+    display:flex; flex-direction:row; align-items:center; gap:8px; font:inherit; width:100%;
+    position:relative; overflow:hidden; }
   .xm-exp:hover{ border-color:var(--accent); }
-  .xm-exp-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
-  .xm-exp-purpose{ font-size:.95rem; font-weight:800; line-height:1.28; }
+  .xm-exp-main{ position:relative; z-index:1; flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .xm-exp-purpose{ font-size:.93rem; font-weight:800; line-height:1.24; }
   .xm-exp-meta{ display:flex; align-items:baseline; gap:6px; }
-  .xm-exp-runs{ font-size:.64rem; color:var(--muted); white-space:nowrap; }
-  .xm-exp-teaser{ flex:0 0 auto; display:block; }
-  .xm-exp-teaser img{ display:block; width:96px; height:42px; object-fit:cover; border-radius:6px; }
+  /* transparent illustration as the card's ground: shifted right so Nyabit and
+     the column stay in view while the chart's right edge falls off the card;
+     taller than the card, so the bottom crops a touch. Text layers above it. */
+  .xm-exp-art{ position:absolute; top:50%; right:-80px; transform:translateY(-44%);
+    height:88px; width:auto; pointer-events:none; }
   .xm-exp-state{ font-size:.72rem; font-weight:800; color:var(--accent); min-height:0; white-space:nowrap; }
   .xm-exp-report{ font-size:.72rem; font-weight:700; color:var(--accent); text-decoration:underline; cursor:pointer; white-space:nowrap; }
   .xm-exp-report:hover{ opacity:.75; }
@@ -587,7 +590,7 @@
     #wbChromWrap .ch-head{ flex-wrap:wrap; }
     /* selection cards: full width, thumb-sized targets, card image kept */
     .xm-exp{ min-height:3.4rem; padding:8px 10px; }
-    .xm-exp-teaser img{ width:84px; height:37px; }
+    .xm-exp-art{ height:84px; right:-76px; }
     /* overlays: report / comparison / term popover */
     #xmOverlay{ padding:14px 8px; }
     .xm-report{ padding:14px 14px 18px; }
@@ -1426,40 +1429,40 @@
             <h3 class="sec" id="xmSelectHead">何を知りたいか</h3>
             <div class="xm-exp-list" id="xmExpList">
               <button class="xm-exp" type="button" data-xexp="vd">
-                <span class="xm-exp-main"><span class="xm-exp-purpose">早く流すとピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-runs">全5回</span><span class="xm-exp-state"></span></span></span>
-                <span class="xm-exp-teaser"><img src="cards/flow.webp" alt="流量のイラスト" width="96" height="42"></span>
+                <span class="xm-exp-main"><span class="xm-exp-purpose">早く流すと<br>ピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-state"></span></span></span>
+                <img class="xm-exp-art" src="cards/flow.webp" alt="流量のイラスト">
               </button>
               <button class="xm-exp" type="button" data-xexp="temp">
-                <span class="xm-exp-main"><span class="xm-exp-purpose">温めるとピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-runs">全3回</span><span class="xm-exp-state"></span></span></span>
-                <span class="xm-exp-teaser"><img src="cards/temp.webp" alt="温度のイラスト" width="96" height="42"></span>
+                <span class="xm-exp-main"><span class="xm-exp-purpose">温めると<br>ピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-state"></span></span></span>
+                <img class="xm-exp-art" src="cards/temp.webp" alt="温度のイラスト">
               </button>
               <button class="xm-exp" type="button" data-xexp="bpc">
-                <span class="xm-exp-main"><span class="xm-exp-purpose">溶かす力を変えるとピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-runs">全3回</span><span class="xm-exp-state"></span></span></span>
-                <span class="xm-exp-teaser"><img src="cards/bpc.webp" alt="%Bのイラスト" width="96" height="42"></span>
+                <span class="xm-exp-main"><span class="xm-exp-purpose">溶かす力を変えると<br>ピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-state"></span></span></span>
+                <img class="xm-exp-art" src="cards/bpc.webp" alt="%Bのイラスト">
               </button>
               <button class="xm-exp" type="button" data-xexp="deg">
-                <span class="xm-exp-main"><span class="xm-exp-purpose">カラムが古くなるとピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-runs">全3回</span><span class="xm-exp-state"></span></span></span>
-                <span class="xm-exp-teaser"><img src="cards/deg.webp" alt="劣化のイラスト" width="96" height="42"></span>
+                <span class="xm-exp-main"><span class="xm-exp-purpose">カラムが古くなると<br>ピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-state"></span></span></span>
+                <img class="xm-exp-art" src="cards/deg.webp" alt="劣化のイラスト">
               </button>
               <button class="xm-exp" type="button" data-xexp="ph">
-                <span class="xm-exp-main"><span class="xm-exp-purpose">pHを変えるとピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-runs">全3回</span><span class="xm-exp-state"></span></span></span>
-                <span class="xm-exp-teaser"><img src="cards/ph.webp" alt="pHのイラスト" width="96" height="42"></span>
+                <span class="xm-exp-main"><span class="xm-exp-purpose">pHを変えると<br>ピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-state"></span></span></span>
+                <img class="xm-exp-art" src="cards/ph.webp" alt="pHのイラスト">
               </button>
               <button class="xm-exp" type="button" data-xexp="grad">
-                <span class="xm-exp-main"><span class="xm-exp-purpose">グラジエントを変えるとピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-runs">全3回</span><span class="xm-exp-state"></span></span></span>
-                <span class="xm-exp-teaser"><img src="cards/grad.webp" alt="グラジエントのイラスト" width="96" height="42"></span>
+                <span class="xm-exp-main"><span class="xm-exp-purpose">グラジエントを変えると<br>ピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-state"></span></span></span>
+                <img class="xm-exp-art" src="cards/grad.webp" alt="グラジエントのイラスト">
               </button>
               <button class="xm-exp" type="button" data-xexp="load">
-                <span class="xm-exp-main"><span class="xm-exp-purpose">入れすぎるとピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-runs">全3回</span><span class="xm-exp-state"></span></span></span>
-                <span class="xm-exp-teaser"><img src="cards/load.webp" alt="過負荷のイラスト" width="96" height="42"></span>
+                <span class="xm-exp-main"><span class="xm-exp-purpose">入れすぎると<br>ピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-state"></span></span></span>
+                <img class="xm-exp-art" src="cards/load.webp" alt="過負荷のイラスト">
               </button>
               <button class="xm-exp" type="button" data-xexp="chan">
-                <span class="xm-exp-main"><span class="xm-exp-purpose">流れが偏るとピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-runs">全2回</span><span class="xm-exp-state"></span></span></span>
-                <span class="xm-exp-teaser"><img src="cards/chan.webp" alt="チャネリングのイラスト" width="96" height="42"></span>
+                <span class="xm-exp-main"><span class="xm-exp-purpose">流れが偏ると<br>ピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-state"></span></span></span>
+                <img class="xm-exp-art" src="cards/chan.webp" alt="チャネリングのイラスト">
               </button>
               <button class="xm-exp" type="button" data-xexp="foc">
-                <span class="xm-exp-main"><span class="xm-exp-purpose">サンプルの溶媒を変えるとピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-runs">全3回</span><span class="xm-exp-state"></span></span></span>
-                <span class="xm-exp-teaser"><img src="cards/foc.webp" alt="濃縮効果のイラスト" width="96" height="42"></span>
+                <span class="xm-exp-main"><span class="xm-exp-purpose">サンプルの溶媒を変えると<br>ピークはどうなる？</span><span class="xm-exp-meta"><span class="xm-exp-state"></span></span></span>
+                <img class="xm-exp-art" src="cards/foc.webp" alt="濃縮効果のイラスト">
               </button>
             </div>
             <p class="xm-status" id="xmStatus">カードを選ぶと、その実験の画面に移ります。</p>
@@ -4025,7 +4028,9 @@ function renderDetail(){
   var box=$('xmDetail'), e=EXPS[state.exp];
   if(!e){ box.innerHTML=''; return; }
   var html='<h3 class="sec">'+e.title+'</h3>';
-  html+='<p class="xm-hero">'+e.cardPurpose+'</p>';
+  var cp=e.cardPurpose, cpSuf='ピークはどうなる？';
+  if(cp.slice(-cpSuf.length)===cpSuf) cp=cp.slice(0,cp.length-cpSuf.length)+'<br>'+cpSuf;
+  html+='<p class="xm-hero">'+cp+'</p>';
   html+='<p class="xm-purpose">'+e.purpose+'</p>';
   html+='<h3 class="sec">固定した条件（触れません）</h3><ul class="xm-fixed">';
   e.fixed.forEach(function(f){ html+='<li><span>'+f[0]+'</span><b>'+f[1]+'</b><em>固定</em></li>'; });
