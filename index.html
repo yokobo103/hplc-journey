@@ -67,6 +67,10 @@
       .seg-label{ font-size:.82rem; color:var(--muted); font-weight:600; }
       /* status strip */
       .strip{ display:flex; flex-wrap:wrap; gap:8px 20px; font-size:.9rem; }
+      .condbar{ flex:none; display:flex; flex-wrap:wrap; gap:4px 6px; padding:7px 12px; background:var(--panel2); border-bottom:1px solid var(--line); font-size:.78rem; line-height:1.5; }
+      .condbar .cb{ background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:1px 9px; white-space:nowrap; }
+      .condbar .cb b{ font-variant-numeric:tabular-nums; }
+      .condbar .cb.off{ opacity:.45; }
       .strip b{ font-variant-numeric:tabular-nums; }
       .dot{ display:inline-block; width:.65em; height:.65em; border-radius:50%; margin-right:.35em; vertical-align:baseline; }
       /* legend + metrics */
@@ -344,7 +348,11 @@
       .legend{ display:flex; flex-wrap:wrap; gap:2px 10px; font-size:.7rem; line-height:1.4; }
       details.premise{ border:1px solid var(--line); border-radius:9px; margin-top:10px; }
       details.premise summary{ cursor:pointer; padding:5px 9px; font-weight:700; font-size:.8rem; min-height:2rem; display:flex; align-items:center; }
-      details.premise .pin{ padding:0 9px 8px; font-size:.74rem; color:var(--muted); line-height:1.55; }
+      details.premise .pin{ padding:0 9px 8px; font-size:.78rem; color:var(--muted); line-height:1.6; }
+      details.premise .pin ul{ margin:2px 0; padding-left:1.15em; }
+      details.premise .pin li{ margin:4px 0; }
+      details.premise .pin strong{ color:var(--ink); }
+      details.premise .pin p{ margin:6px 0 2px; }
       /* ---------- center: view ---------- */
       #glWrap{ position:relative; flex:1 1 auto; min-height:200px; border-bottom:1px solid var(--line); background:var(--col-bg); }
       #wbGl{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
@@ -417,7 +425,6 @@
       .cmp-panel h4{ font-size:.86rem; margin:13px 0 4px; }
       .cmp-panel h4 .hn{ font-size:.72rem; color:var(--muted); font-weight:600; }
       #cvCmp{ display:block; width:100%; height:252px; }
-      #cvVD{ display:block; width:100%; height:216px; }
       .tscroll{ overflow-x:auto; }
       table.ctable{ border-collapse:collapse; font-size:.76rem; font-variant-numeric:tabular-nums; min-width:100%; }
       table.ctable th, table.ctable td{ border:1px solid var(--grid); padding:3px 8px; text-align:right; white-space:nowrap; }
@@ -479,9 +486,8 @@
   .xm-exp-art{ position:absolute; top:50%; right:-80px; transform:translateY(-44%);
     height:100px; width:auto; pointer-events:none; opacity:.6; }
   .xm-exp-state{ font-size:.72rem; font-weight:800; color:var(--accent); min-height:0; white-space:nowrap; }
-  .xm-exp-report{ font-size:.72rem; font-weight:700; color:var(--accent); text-decoration:underline; cursor:pointer; white-space:nowrap; }
-  .xm-exp-report:hover{ opacity:.75; }
-  .xm-exp.done{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .xm-exp-report{ font-size:.72rem; font-weight:700; color:var(--accent); border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:2px 10px; cursor:pointer; white-space:nowrap; }
+  .xm-exp-report:hover{ border-color:var(--accent); }
   .xm-exp-state:empty{ display:none; }
   .xm-exp.on{ border-color:var(--accent); background:var(--panel); }
   .xm-exp:disabled{ opacity:.55; cursor:default; }
@@ -545,13 +551,15 @@
   #xmPop .xm-pop-see{ margin-top:7px; }
   /* --- report overlay --- */
   #xmOverlay{ position:fixed; inset:0; background:rgba(8,12,14,.55); z-index:80;
-    align-items:flex-start; justify-content:center; overflow-y:auto; padding:26px 12px; }
+    align-items:flex-start; justify-content:center; overflow-y:auto; padding:16px 12px; }
   .xm-report{ background:var(--panel); color:var(--ink); border-radius:14px; box-shadow:var(--shadow);
-    width:min(860px,96vw); padding:18px 22px 22px; font-size:.94rem; line-height:1.6; }
+    width:min(1080px,97vw); padding:16px 20px 18px; font-size:.94rem; line-height:1.6; }
+  .xm-report .rep-cols{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:2px 24px; align-items:start; }
+  .xm-report .rep-cols h4:first-child{ margin-top:2px; }
   .xm-report-head{ display:flex; align-items:center; gap:12px; border-bottom:2px solid var(--accent); padding-bottom:8px;
     position:sticky; top:-18px; background:var(--panel); padding-top:6px; z-index:2; }
   .xm-report-title{ flex:1 1 auto; font-size:1.12rem; font-weight:800; letter-spacing:.02em; }
-  .xm-report h4{ margin:16px 0 4px; font-size:.98rem; }
+  .xm-report h4{ margin:12px 0 4px; font-size:.98rem; }
   .xm-report p{ margin:2px 0; }
   .xm-report .xm-date{ color:var(--muted); font-size:.82rem; margin-top:2px; }
   .xm-report table{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; margin:4px 0; }
@@ -593,10 +601,10 @@
     /* overlays: report / comparison / term popover */
     #xmOverlay{ padding:14px 8px; }
     .xm-report{ padding:14px 14px 18px; }
+    .xm-report .rep-cols{ grid-template-columns:1fr; }
     #cmpOverlay{ padding:8px; }
     .cmp-panel{ padding:0 12px 14px; }
     #cvCmp{ height:200px; }
-    #cvVD{ height:180px; }
     .tscroll{ -webkit-overflow-scrolling:touch; }
   }
 </style>
@@ -1570,6 +1578,7 @@
       <!-- ================= 右：いじる場所 ================= -->
       <section class="zone" id="zoneCtrl" aria-label="いじる場所">
         <div class="zone-head"><span class="zt">試す</span><span class="zn">注入とパラメーターはこちらだけ</span></div>
+        <div class="condbar" id="condBar" aria-label="現在の条件"></div>
         <div class="zone-body">
           <button class="btn primary" id="btnRun">▶ 注入して開始</button>
           <div class="btnrow">
@@ -1596,8 +1605,7 @@
             <div class="ctl">
               <label for="rngB">有機溶媒 %B <output id="outB">27 %</output></label>
               <input type="range" id="rngB" min="5" max="90" step="1" value="27" />
-              <div class="hint">上げると くっつく確率↓・滞在時間↓ → 全員早く出る</div>
-            </div>
+                          </div>
             <div class="segrow">
               <span class="seg-label">溶出モード</span>
               <span class="seg" id="segGrad">
@@ -1625,8 +1633,7 @@
             <div class="ctl">
               <label for="rngF">流量 <output id="outF">1.5 mL/min</output></label>
               <input type="range" id="rngF" min="0.1" max="2.0" step="0.1" value="1.5" />
-              <div class="hint">流れている間の速さそのものが変わる（t<sub>0</sub>が変わる）</div>
-            </div>
+                          </div>
           </div>
 
           <div class="toolgroup" id="grpCol">
@@ -1634,8 +1641,7 @@
             <div class="ctl">
               <label for="rngT">カラム温度 <output id="outT">25 ℃</output></label>
               <input type="range" id="rngT" min="20" max="65" step="1" value="25" />
-              <div class="hint">上げると 離れる（脱着）が速くなる</div>
-            </div>
+                          </div>
             <div class="segrow">
               <span class="seg-label">カラムの種類（固定相）</span>
               <span class="seg" id="segCol">
@@ -1652,23 +1658,19 @@
             <div class="ctl">
               <label for="rngPH">pH（化合物D用） <output id="outPH">7.0</output></label>
               <input type="range" id="rngPH" min="2" max="11" step="0.1" value="7" />
-              <div class="hint">塩基性化合物D（pKa 8.2）は、イオン形ではほぼ保持されず、中性形で保持されます</div>
-            </div>
+                          </div>
             <div class="ctl">
               <label for="rngLoad">注入量 <output id="outLoad">1.0 ×</output></label>
               <input type="range" id="rngLoad" min="0.5" max="5" step="0.5" value="1" />
-              <div class="hint">吸着点には容量があります。増やすと入口付近が飽和し、くっつけなかった分子が先行してフロンティングが出ます（過負荷）</div>
-            </div>
+                          </div>
             <div class="ctl">
               <label for="rngSB">試料溶媒 %B <output id="outSB">27 %</output></label>
               <input type="range" id="rngSB" min="5" max="90" step="1" value="27" />
-              <div class="hint">試料を溶かしている溶媒の %B。移動相より弱いと入口でピークが締まり（濃縮効果）、強いと入口で広がります（溶媒効果）<span id="sbRel"></span></div>
-            </div>
+                          </div>
             <div class="ctl">
               <label for="rngStrong">強い吸着が起こる確率 <output id="outStrong">0 %</output></label>
               <input type="range" id="rngStrong" min="0" max="4" step="0.5" value="0" />
-              <div class="hint">吸着が起きるたびに、この確率で「桁違いに長く留まる吸着」が起きます（シラノール様の吸着点に捕まるイメージ）。捕まった分子だけ遅れてテーリングが出ます</div>
-            </div>
+                          </div>
             <div class="btnrow">
               <button class="btn" id="tglChan" aria-pressed="false">チャネリング（抜け道）: OFF</button>
             </div>
@@ -1720,14 +1722,18 @@
         <div id="noteList"></div>
         <div class="cmp-pin"><button class="pinbtn" id="btnNbClear" style="display:none">記録を全部消す</button></div>
       </details>
-      <details class="nb-drawer" id="vdDrawer">
-        <summary>van Deemter プロット<span class="nb-note">自分の完走ランだけが点になります</span></summary>
-        <canvas id="cvVD"></canvas>
-        <div class="small">流量以外が同じ条件のラン同士だけが線でつながります。段高さ H = カラム長 150 mm ÷ N（化合物A・B・Cの実測Nの平均）です。</div>
-      </details>
       <details class="premise">
         <summary>シミュレーションの前提</summary>
-        <div class="pin">各分子は移動相では流れに乗り、ビーズに近づいたとき確率で吸着（確率は化合物の疎水性と%Bで変化）、吸着中は確率で脱着（温度と%Bで変化）します。強い吸着（吸着のたびに確率で起きる、長く留まる吸着）・吸着点の容量・縦方向拡散・有限の吸着/脱着速度も確率過程として入っています。1回の実行で 保持しないマーカー40個＋各化合物300個（化合物Dを入れた場合は+300個）を注入します。ピークの位置・幅・分離はすべて、この確率の集計（実測）から出てきます。</div>
+        <div class="pin">
+          <ul>
+            <li><strong>式でピークを描いていません。</strong>保持しないマーカー40個＋化合物ごとに300個（化合物Dを入れると+300個）の分子を1個ずつ注入し、カラムの中を実際に旅させます。ピークの位置・幅・分離は、その旅の集計から出てきます。</li>
+            <li><strong>分子の動きは確率で決まります（モンテカルロ法）。</strong>移動相では流れに乗り、ビーズに近づくと確率で吸着し、吸着中は確率で脱着します。吸着の確率は化合物の疎水性と %B で、脱着の確率は温度と %B で変わります。その差が、そのまま検出器への到着時刻の差になります。</li>
+            <li><strong>ピークを広げる仕組みも、確率過程として入っています。</strong>縦方向の拡散、有限の吸着・脱着速度、吸着点の容量（入れすぎると飽和してフロンティングが出る）、吸着のたびに確率で起きる「強い吸着」（長く留まってテーリングになる）、試料溶媒の強さの差、流れの偏り（チャネリング）、グラジエント溶出。</li>
+            <li><strong>数値はすべて実測です。</strong>保持係数 k・分離係数 α・分離度 Rs・理論段数 N・テーリング係数といった値は、できたピークから測って計算しています。式から直接は出しません。</li>
+            <li><strong>だから、同じ条件でも毎回少し違います。</strong>分子の旅は乱数で決まるので、同じ条件で走らせても結果は少し揺れます。それが実験というものです。</li>
+          </ul>
+          <p>正直な単純化：カラムは長さ 150 mm 相当として計算し、圧力や検出器の応答、粒子の大きさのばらつきなどは省略しています。「くっつく／離れる」の芯の部分を取り出したモデルです。</p>
+        </div>
       </details>
       <footer class="site-footer">© 2026 よこぼのAIラボ ・ <a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener noreferrer">よこぼのAIラボ</a> ・ 教育目的のシミュレーションです</footer>
     </div>
@@ -1848,7 +1854,24 @@ function syncOut(){
   document.getElementById('outGB0').textContent=rngGB0.value+' %';
   document.getElementById('outGB1').textContent=rngGB1.value+' %';
   document.getElementById('outGT').textContent=(+rngGT.value).toFixed(1)+' min';
+  updCondBar();
   updateDiff();
+}
+var COLNAME={ C18:'C18', PHENYL:'フェニル', PFP:'PFP' };
+function updCondBar(){
+  var el=document.getElementById('condBar'); if(!el) return;
+  var chips=[];
+  if(gradMode) chips.push('<span class="cb">グラジエント <b>'+rngGB0.value+' → '+rngGB1.value+' %</b>（'+(+rngGT.value).toFixed(1)+' min）</span>');
+  else chips.push('<span class="cb">%B <b>'+rngB.value+' %</b></span>');
+  chips.push('<span class="cb">流量 <b>'+(+rngF.value).toFixed(1)+' mL/min</b></span>');
+  chips.push('<span class="cb">温度 <b>'+rngT.value+' ℃</b></span>');
+  chips.push('<span class="cb">カラム <b>'+(COLNAME[colType]||colType)+'</b></span>');
+  chips.push('<span class="cb">注入量 <b>'+(+rngLoad.value).toFixed(1)+' ×</b></span>');
+  chips.push('<span class="cb">試料溶媒 <b>'+rngSB.value+' %</b></span>');
+  chips.push('<span class="cb'+((+rngStrong.value)>0?'':' off')+'">強い吸着 <b>'+(+rngStrong.value).toFixed(1)+' %</b></span>');
+  chips.push('<span class="cb'+(dOn?'':' off')+'">'+(dOn?('化合物D入り・pH <b>'+(+rngPH.value).toFixed(1)+'</b>'):'化合物Dなし')+'</span>');
+  chips.push('<span class="cb'+(chanOn?'':' off')+'">チャネリング <b>'+(chanOn?'ON':'OFF')+'</b></span>');
+  el.innerHTML=chips.join('');
 }
 [rngB,rngT,rngF,rngStrong,rngLoad,rngPH,rngSB,rngGB0,rngGB1,rngGT].forEach(function(el){ el.addEventListener('input',syncOut); });
 syncOut();
@@ -1921,13 +1944,13 @@ document.getElementById('segGrad').addEventListener('click',function(e){
   gradMode=(b.dataset.g==='grad');
   var bs=this.querySelectorAll('button'); for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on',bs[i]===b);
   document.getElementById('gradCtl').style.display=gradMode?'':'none';
-  updateDiff();
+  updCondBar(); updateDiff();
 });
 document.getElementById('segCol').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b) return;
   colType=b.dataset.c;
   var bs=this.querySelectorAll('button'); for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on',bs[i]===b);
-  updateDiff();
+  updCondBar(); updateDiff();
 });
 document.getElementById('tglD').addEventListener('click',function(){
   dOn=!dOn;
@@ -1937,13 +1960,13 @@ document.getElementById('tglD').addEventListener('click',function(){
   document.getElementById('btnRun').textContent='▶ 注入して開始';
   document.getElementById('btnPause').disabled=true;
   var bs=document.getElementById('btnStop'); bs.disabled=true; bs.textContent='流れを止める';
-  buildLegend(); buildMetrics(); drawAll(); updateUi(true); updateDiff();
+  buildLegend(); buildMetrics(); drawAll(); updateUi(true); updCondBar(); updateDiff();
 });
 document.getElementById('tglChan').addEventListener('click',function(){
   chanOn=!chanOn;
   this.classList.toggle('on',chanOn); this.setAttribute('aria-pressed',chanOn?'true':'false');
   this.textContent='チャネリング（抜け道）: '+(chanOn?'ON':'OFF');
-  drawAll(); updateDiff();
+  drawAll(); updCondBar(); updateDiff();
 });
 
 /* ---------- simulation step (dt in minutes) ---------- */
@@ -2381,8 +2404,6 @@ function renderNotebook(){
   document.getElementById('btnNbClear').style.display=notebook.length?'':'none';
   document.getElementById('cmpSelInfo').textContent=
     cmpOrder.length>=2?(cmpOrder.length+'件選択中です'):(cmpOrder.length===1?'1件選択中です。あと1件以上で比べられます':(notebook.length?'比べたいランは「比べる」の中で選びます':''));
-  var vd=document.getElementById('vdDrawer');
-  if(vd&&vd.open) drawVD();
 }
 function renderPicker(){
   var list=document.getElementById('cmpPickList'); if(!list) return;
@@ -2432,10 +2453,8 @@ document.getElementById('btnCompare').addEventListener('click',openCompare);
 document.getElementById('btnCmpClose').addEventListener('click',closeCompare);
 document.getElementById('cmpOverlay').addEventListener('click',function(ev){ if(ev.target===this) closeCompare(); });
 document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&cmpOpen) closeCompare(); });
-window.addEventListener('resize',function(){ if(cmpOpen) renderCompare(); var vd=document.getElementById('vdDrawer'); if(vd&&vd.open) drawVD(); });
-if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if(cmpOpen) renderCompare(); var vd=document.getElementById('vdDrawer'); if(vd&&vd.open) drawVD(); }); }
-var vdDrawerEl=document.getElementById('vdDrawer');
-if(vdDrawerEl) vdDrawerEl.addEventListener('toggle',function(){ if(vdDrawerEl.open) drawVD(); });
+window.addEventListener('resize',function(){ if(cmpOpen) renderCompare(); });
+if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if(cmpOpen) renderCompare(); }); }
 function renderCompare(){
   renderPicker();
   var es=selEntries();
@@ -2525,74 +2544,11 @@ function drawCmpChart(es){
     ctx.strokeStyle=cmpColor(i); ctx.lineWidth=2; ctx.stroke();
   });
 }
-/* van Deemter: points are the learner's own finished runs only.
-   Runs that differ only in flow share one line; any other condition
-   difference starts a separate series (never silently merged). */
-function vdSignature(s){
-  return [s.B,s.T,s.pH,s.load,s.strong,(s.sB!==undefined?s.sB:27),s.grad?('G'+s.GB0+'/'+s.GB1+'/'+s.GT):'iso',s.dOn?1:0,s.chan?1:0,s.col||'C18'].join('|');
-}
-function drawVD(){
-  var cv=document.getElementById('cvVD'); if(!cv) return;
-  var f=fitFlex(cv,216), ctx=f.ctx, W=f.w, H=f.h;
-  ctx.clearRect(0,0,W,H);
-  var line=cssVar('--line'), muted=cssVar('--muted'), grid=cssVar('--grid'), accent=cssVar('--accent'), ink=cssVar('--ink');
-  var padL=48, padR=14, padT=12, padB=30, cw=W-padL-padR, ch=H-padT-padB;
-  var pts=notebook.filter(function(e){ return e.H!==null; });
-  var xMin=0.3, xMax=2.1, yMax=300, i;
-  pts.forEach(function(e){ yMax=Math.max(yMax,e.H*1.2); xMin=Math.min(xMin,e.settings.F-0.1); xMax=Math.max(xMax,e.settings.F+0.1); });
-  xMin=Math.max(0,xMin);
-  yMax=Math.ceil(yMax/100)*100;
-  function X(v){ return padL+cw*(v-xMin)/(xMax-xMin); } function Y(v){ return padT+ch-(v/yMax)*ch; }
-  ctx.strokeStyle=grid; ctx.fillStyle=muted; ctx.font='11px sans-serif'; ctx.lineWidth=1;
-  var tickMap={};
-  [0.1,0.2,0.5,1.0,1.5,2.0].forEach(function(v){ tickMap[v.toFixed(1)]=v; });
-  pts.forEach(function(e){ tickMap[e.settings.F.toFixed(1)]=e.settings.F; });
-  Object.keys(tickMap).map(function(k){ return tickMap[k]; }).filter(function(v){ return v>=xMin&&v<=xMax; }).sort(function(a,b){ return a-b; }).forEach(function(v){
-    ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),padT+ch); ctx.stroke();
-    ctx.textAlign='center'; ctx.fillText(v.toFixed(1),X(v),padT+ch+16);
-  });
-  for(var gv=0; gv<=yMax+1; gv+=yMax/2){
-    ctx.beginPath(); ctx.moveTo(padL,Y(gv)); ctx.lineTo(padL+cw,Y(gv)); ctx.stroke();
-    ctx.textAlign='right'; ctx.fillText(Math.round(gv)+'',padL-5,Y(gv)+4);
-  }
-  ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
-  ctx.fillStyle=muted; ctx.textAlign='center'; ctx.fillText('流量（mL/min）',padL+cw/2,H-2);
-  ctx.save(); ctx.translate(13,padT+ch/2); ctx.rotate(-Math.PI/2); ctx.fillText('段高さ H（µm）',0,0); ctx.restore();
-  if(!pts.length){
-    ctx.fillStyle=muted; ctx.font='13px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('完走すると、ここに自分のランが1点ずつ貯まります',padL+cw/2,padT+ch/2);
-    return;
-  }
-  var groups={}, order=[];
-  pts.forEach(function(e){
-    var k=vdSignature(e.settings);
-    if(!groups[k]){ groups[k]=[]; order.push(k); }
-    groups[k].push(e);
-  });
-  var selNos={}; cmpOrder.forEach(function(no){ selNos[no]=true; });
-  order.forEach(function(k){
-    var g=groups[k].slice().sort(function(a,b){ return a.settings.F-b.settings.F; });
-    var hasSel=g.some(function(e){ return selNos[e.no]; });
-    if(g.length>=2){
-      ctx.beginPath();
-      g.forEach(function(e,i2){ var px=X(e.settings.F), py=Y(e.H); if(i2===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
-      ctx.strokeStyle=hasSel?accent:muted; ctx.globalAlpha=hasSel?0.85:0.4; ctx.lineWidth=1.6; ctx.stroke(); ctx.globalAlpha=1;
-    }
-    g.forEach(function(e){
-      var px=X(e.settings.F), py=Y(e.H), oi=cmpOrder.indexOf(e.no);
-      ctx.beginPath(); ctx.arc(px,py,oi>=0?5.5:4,0,6.29);
-      ctx.fillStyle=oi>=0?cmpColor(oi):(hasSel?accent:muted);
-      ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=1; ctx.stroke();
-      ctx.fillStyle=muted; ctx.font='10px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('#'+e.no,px,py-9);
-    });
-  });
-}
 
 /* ---------- experiment presets: fix everything, move one variable ---------- */
 var EXP_PRESETS={
   vd:  { variable:'F', values:[0.1,0.2,0.5,1.0,2.0], need:['flow'], baseMod:{},
-         done:'van Deemter実験が終わりました。流量だけが違う5件が実験ノートに残りました。ページ下部の「van Deemter プロット」を開くと、自分の点が谷を作るか見られます。' },
+         done:'van Deemter実験が終わりました。流量だけが違う5件が実験ノートに残りました。実験レポートのグラフで、流量と段高さ H の関係が谷の形になっているか見てみてください。' },
   temp:{ variable:'T', values:[25,40,55], need:['temp'], baseMod:{},
          done:'温度実験が終わりました。温度だけが違う3件が実験ノートに残りました。「自由に実験」の「比べる」で開くと、条件の表で色がつくのは温度の行だけのはずです。' },
   bpc: { variable:'B', values:[20,27,40], need:[], baseMod:{ grad:false },
@@ -4004,13 +3960,12 @@ function renderCards(){
     expBtns[i].disabled=state.session;
     var st=expBtns[i].querySelector('.xm-exp-state');
     if(state.session && key===state.exp) st.textContent='実験中…';
-    else if(state.done[key]) st.textContent='✓ 済';
     else if(state.lastReport && state.lastReport.key===key) st.textContent='レポートが出ました';
     else st.textContent='';
     var rp=expBtns[i].querySelector('.xm-exp-report');
     if(!rp){
       rp=document.createElement('span');
-      rp.className='xm-exp-report'; rp.textContent='レポートを見る';
+      rp.className='xm-exp-report'; rp.textContent='前回のレポートを見る';
       rp.setAttribute('role','button');
       var meta=expBtns[i].querySelector('.xm-exp-meta'); if(meta) meta.appendChild(rp);
     }
@@ -4518,7 +4473,9 @@ function openReport(){
   var d=new Date();
   var dateStr=lr.dateStr||(d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日');
   $('xmRepTitle').textContent='実験レポート： '+e.title;
+  var trList=buildCmpList(lr.key, lr.traces||{}, lr.rows.map(function(r){ return r.v; }));
   var html='<p class="xm-date">'+dateStr+' ／ 系列 '+lr.total+' 点のうち '+lr.rows.length+' 点を測定</p>';
+  html+='<div class="rep-cols"><div class="rep-col">';
   html+='<h4>目的</h4><p>'+e.purpose+'</p>';
   html+='<h4>条件</h4><p>固定したもの：</p><ul class="xm-cond">';
   e.fixed.forEach(function(f){ html+='<li>'+f[0]+' '+f[1]+'</li>'; });
@@ -4533,13 +4490,14 @@ function openReport(){
   });
   html+='</table>';
   if(lr.key==='vd') html+='<p class="xm-note">N は理論段数、H は理論段高さです。点線の言葉を押すと、説明が出ます。</p>';
+  html+='</div><div class="rep-col">';
   html+='<canvas id="xmRepChart" height="240"></canvas>';
-  var trList=buildCmpList(lr.key, lr.traces||{}, lr.rows.map(function(r){ return r.v; }));
   if(trList.length){
-    html+='<h4>クロマトグラムの重なり</h4><canvas id="xmRepCmp" height="300"></canvas>';
+    html+='<h4>クロマトグラムの重なり</h4><canvas id="xmRepCmp" height="250"></canvas>';
     html+='<div class="xm-cmp-legend">'+legendHtml(trList)+'</div>';
     html+='<p class="xm-note">各回のクロマトグラムを縦にずらして重ねたものです。高さは各回のピークの最大にそろえてあります。</p>';
   }
+  html+='</div></div>';
   html+='<h4>分かったこと</h4>';
   e.findings(lr.rows).forEach(function(t){ html+='<p>'+t+'</p>'; });
   $('xmRepBody').innerHTML=html;
@@ -4547,7 +4505,7 @@ function openReport(){
   annotate($('xmRepBody'));
   requestAnimationFrame(function(){
     e.draw($('xmRepChart'), lr.rows);
-    if(trList.length) drawCmpChart($('xmRepCmp'), trList, 300);
+    if(trList.length) drawCmpChart($('xmRepCmp'), trList, 250);
   });
 }
 $('xmReportBtn').addEventListener('click',openReport);
@@ -4562,7 +4520,7 @@ window.addEventListener('resize',function(){
       e.draw($('xmRepChart'), state.lastReport.rows);
       var trList=buildCmpList(state.lastReport.key, state.lastReport.traces||{},
                               state.lastReport.rows.map(function(r){ return r.v; }));
-      if(trList.length) drawCmpChart($('xmRepCmp'), trList, 300);
+      if(trList.length) drawCmpChart($('xmRepCmp'), trList, 250);
     }
   }
   if(state.mode==='exp' && state.view==='exp') renderCmp();
