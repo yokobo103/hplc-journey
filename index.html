@@ -391,6 +391,8 @@
         text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:2px 4px; min-height:0; }
       .linkbtn:disabled{ opacity:.45; cursor:default; }
       .runbar .linkbtn{ min-height:0; }
+      .condresetrow{ display:flex; justify-content:flex-end; margin-bottom:2px; }
+      .zone-body .linkbtn{ min-height:0; }
       .resetdot{ color:var(--muted); font-size:.78rem; }
       .runhint{ font-size:.68rem; color:var(--muted); line-height:1.35; margin:0; white-space:nowrap; overflow:hidden; }
       .ctlgrid{ display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
@@ -1607,13 +1609,13 @@
               <button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button>
             </span>
             <span class="resetlinks">
-              <button class="linkbtn" id="btnReset">結果をクリア</button>
-              <button class="linkbtn" id="btnCondReset">条件も初期値に</button>
+              <button class="linkbtn" id="btnReset">注入リセット</button>
             </span>
           </div>
           <div class="runhint">一時停止：止めて眺める　流れを止める：拡散で広がる様子</div>
         </div>
         <div class="zone-body">
+          <div class="condresetrow"><button class="linkbtn" id="btnCondReset">条件リセット</button></div>
           <details class="nb-drawer" id="presetDrawer">
             <summary>学び別プリセット<span class="nb-note">知りたいことから条件をセットします</span></summary>
             <div class="preset"><div class="pt"><b>分離を詰める</b></div><button class="btn small" data-preset="separation">セットする</button></div>
