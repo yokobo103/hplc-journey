@@ -376,10 +376,23 @@
       #wbChromWrap .ch-head span{ font-size:.7rem; color:var(--muted); }
       #cvChrom{ display:block; width:100%; height:238px; }
       /* ---------- right: control ---------- */
-      #btnRun{ width:100%; font-size:1.05rem; min-height:3rem; border-radius:11px; margin-bottom:6px; }
-      .runbar{ flex:none; padding:8px 12px 6px; border-bottom:1px solid var(--line); background:var(--panel);
+      #btnRun{ flex:1 1 auto; width:auto; font-size:.92rem; min-height:2.4rem; border-radius:10px; margin-bottom:0; padding:6px 8px; white-space:nowrap; }
+      .runbar{ flex:none; padding:6px 12px 5px; border-bottom:1px solid var(--line); background:var(--panel);
         position:sticky; top:0; z-index:6; }
-      .runhint{ font-size:.72rem; color:var(--muted); line-height:1.45; margin:0 0 5px; }
+      .runrow{ display:flex; gap:6px; align-items:stretch; margin-bottom:4px; }
+      .runbar .seg button{ min-height:1.95rem; padding:3px 8px; }
+      .btn.mini{ padding:4px 2px; font-size:.8rem; min-height:1.95rem; border-radius:8px; white-space:nowrap; }
+      #btnPause{ flex:0 0 62px; }
+      #btnStop{ flex:0 0 86px; }
+      .resetlinks{ margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; }
+      .resetlinks .linkbtn{ white-space:nowrap; padding:1px 2px; line-height:1.35; }
+      .resetrow{ align-items:center; margin-bottom:2px; }
+      .linkbtn{ appearance:none; background:none; border:0; color:var(--muted); font-size:.78rem; font-weight:700;
+        text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:2px 4px; min-height:0; }
+      .linkbtn:disabled{ opacity:.45; cursor:default; }
+      .runbar .linkbtn{ min-height:0; }
+      .resetdot{ color:var(--muted); font-size:.78rem; }
+      .runhint{ font-size:.68rem; color:var(--muted); line-height:1.35; margin:0; white-space:nowrap; overflow:hidden; }
       .ctlgrid{ display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
       .btnrow{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:5px; }
       .btnrow .btn{ flex:1 1 auto; }
@@ -1584,22 +1597,21 @@
         <div class="zone-head"><span class="zt">試す</span><span class="zn">注入とパラメーターはこちらだけ</span></div>
         <div class="condbar" id="condBar" aria-label="現在の条件"></div>
         <div class="runbar" id="runBar">
-          <button class="btn primary" id="btnRun">▶ 注入して開始</button>
-          <div class="btnrow">
-            <button class="btn" id="btnPause" disabled>一時停止</button>
-            <button class="btn" id="btnStop" disabled>流れを止める</button>
+          <div class="runrow">
+            <button class="btn primary" id="btnRun">▶ 注入して開始</button>
+            <button class="btn mini" id="btnPause" disabled>一時停止</button>
+            <button class="btn mini" id="btnStop" disabled>流れを止める</button>
           </div>
-          <div class="runhint">一時停止：動きを止めて眺める　／　流れを止める：流れだけ止めて、拡散で広がる様子を見る</div>
-          <div class="btnrow">
-            <button class="btn" id="btnReset">リセット</button>
-            <button class="btn" id="btnCondReset">条件をリセット</button>
-          </div>
-          <div class="segrow">
-            <span class="seg-label">速さ</span>
+          <div class="runrow resetrow">
             <span class="seg" id="segSpeed">
               <button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button>
             </span>
+            <span class="resetlinks">
+              <button class="linkbtn" id="btnReset">結果をクリア</button>
+              <button class="linkbtn" id="btnCondReset">条件も初期値に</button>
+            </span>
           </div>
+          <div class="runhint">一時停止：止めて眺める　流れを止める：拡散で広がる様子</div>
         </div>
         <div class="zone-body">
           <details class="nb-drawer" id="presetDrawer">
